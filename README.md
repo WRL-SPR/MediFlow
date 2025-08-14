@@ -134,30 +134,88 @@ Team1/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   ├── com/
-│   │   │   │   └── hospital/
-│   │   │   │       ├── controller/
-│   │   │   │       ├── model/
-│   │   │   │       ├── dao/
-│   │   │   │       └── util/
+│   │   │   └── com/
+│   │   │       └── hospital/
+│   │   │           ├── controller/
+│   │   │           │   ├── PatientController.java
+│   │   │           │   ├── DoctorController.java
+│   │   │           │   ├── AppointmentController.java
+│   │   │           │   ├── BillingController.java
+│   │   │           │   ├── AdminController.java
+│   │   │           │   └── LoginController.java
+│   │   │           ├── model/
+│   │   │           │   ├── Patient.java
+│   │   │           │   ├── Doctor.java
+│   │   │           │   ├── Appointment.java
+│   │   │           │   ├── Bill.java
+│   │   │           │   ├── Treatment.java
+│   │   │           │   └── User.java
+│   │   │           ├── dao/
+│   │   │           │   ├── PatientDAO.java
+│   │   │           │   ├── DoctorDAO.java
+│   │   │           │   ├── AppointmentDAO.java
+│   │   │           │   ├── BillingDAO.java
+│   │   │           │   └── UserDAO.java
+│   │   │           └── util/
+│   │   │               ├── DBUtil.java
+│   │   │               ├── ValidationUtil.java
+│   │   │               ├── DateUtil.java
+│   │   │               └── SecurityUtil.java
 │   │   └── webapp/
 │   │       ├── WEB-INF/
 │   │       │   ├── web.xml
 │   │       │   └── lib/
+│   │       │       ├── lombok.jar
+│   │       │       └── ojdbc8.jar
 │   │       ├── css/
+│   │       │   ├── main.css
+│   │       │   ├── login.css
+│   │       │   └── dashboard.css
 │   │       ├── js/
+│   │       │   ├── common.js
+│   │       │   ├── validation.js
+│   │       │   └── dashboard.js
 │   │       ├── images/
-│   │       └── jsp/
-│   │           ├── patient/
-│   │           ├── doctor/
-│   │           ├── admin/
-│   │           └── common/
+│   │       │   └── logo.png
+│   │       ├── jsp/
+│   │       │   ├── common/
+│   │       │   │   ├── header.jsp
+│   │       │   │   ├── footer.jsp
+│   │       │   │   ├── nav.jsp
+│   │       │   │   └── error.jsp
+│   │       │   ├── auth/
+│   │       │   │   ├── login.jsp
+│   │       │   │   └── logout.jsp
+│   │       │   ├── patient/
+│   │       │   │   ├── list.jsp
+│   │       │   │   ├── add.jsp
+│   │       │   │   ├── edit.jsp
+│   │       │   │   └── detail.jsp
+│   │       │   ├── doctor/
+│   │       │   │   ├── list.jsp
+│   │       │   │   ├── schedule.jsp
+│   │       │   │   └── profile.jsp
+│   │       │   ├── appointment/
+│   │       │   │   ├── list.jsp
+│   │       │   │   ├── create.jsp
+│   │       │   │   └── calendar.jsp
+│   │       │   ├── billing/
+│   │       │   │   ├── list.jsp
+│   │       │   │   ├── create.jsp
+│   │       │   │   └── payment.jsp
+│   │       │   └── admin/
+│   │       │       ├── dashboard.jsp
+│   │       │       ├── users.jsp
+│   │       │       └── reports.jsp
+│   │       └── index.jsp
 ├── docs/
 │   ├── database/
 │   │   ├── DDL.sql
-│   │   └── DML.sql
-│   ├── requirements/
-│   └── design/
+│   │   ├── DML.sql
+│   │   └── ERD.png
+│   └── requirements/
+│       ├── 기능명세서.md
+│       └── 사용자매뉴얼.md
 ├── README.md
 ├── .gitignore
 └── LICENSE
