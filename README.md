@@ -1,4 +1,4 @@
-# Team1 - 병원 ERP 시스템
+# Team1 : MediFlow - 병원 ERP 시스템
 
 ## 📋 프로젝트 소개
 
