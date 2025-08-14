@@ -130,95 +130,89 @@ cd Team1
 ## 📁 폴더 구조 (초안)
 
 ```
-Team1/
+HospitalERP/
 ├── src/
 │   ├── main/
 │   │   ├── java/
 │   │   │   └── com/
 │   │   │       └── hospital/
-│   │   │           ├── controller/
-│   │   │           │   ├── PatientController.java
-│   │   │           │   ├── DoctorController.java
-│   │   │           │   ├── AppointmentController.java
-│   │   │           │   ├── BillingController.java
-│   │   │           │   ├── AdminController.java
-│   │   │           │   └── LoginController.java
-│   │   │           ├── model/
-│   │   │           │   ├── Patient.java
-│   │   │           │   ├── Doctor.java
-│   │   │           │   ├── Appointment.java
-│   │   │           │   ├── Bill.java
-│   │   │           │   ├── Treatment.java
-│   │   │           │   └── User.java
-│   │   │           ├── dao/
-│   │   │           │   ├── PatientDAO.java
-│   │   │           │   ├── DoctorDAO.java
-│   │   │           │   ├── AppointmentDAO.java
-│   │   │           │   ├── BillingDAO.java
-│   │   │           │   └── UserDAO.java
-│   │   │           └── util/
+│   │   │           ├── controller/        # Servlet 컨트롤러
+│   │   │           │   ├── auth/         # 인증/권한
+│   │   │           │   ├── inventory/    # 물자관리
+│   │   │           │   ├── hr/           # 인사관리
+│   │   │           │   └── common/       # 공통 컨트롤러
+│   │   │           ├── model/            # VO/DTO (Lombok 사용)
+│   │   │           │   ├── auth/
+│   │   │           │   ├── inventory/
+│   │   │           │   ├── hr/
+│   │   │           │   └── common/
+│   │   │           ├── dao/              # 데이터 접근 계층
+│   │   │           │   ├── auth/
+│   │   │           │   ├── inventory/
+│   │   │           │   ├── hr/
+│   │   │           │   └── common/
+│   │   │           └── util/             # 유틸리티 클래스
 │   │   │               ├── DBUtil.java
-│   │   │               ├── ValidationUtil.java
+│   │   │               ├── PasswordUtil.java
 │   │   │               ├── DateUtil.java
-│   │   │               └── SecurityUtil.java
+│   │   │               └── PermissionUtil.java
 │   │   └── webapp/
 │   │       ├── WEB-INF/
 │   │       │   ├── web.xml
 │   │       │   └── lib/
 │   │       │       ├── lombok.jar
 │   │       │       └── ojdbc8.jar
-│   │       ├── css/
-│   │       │   ├── main.css
-│   │       │   ├── login.css
-│   │       │   └── dashboard.css
-│   │       ├── js/
-│   │       │   ├── common.js
-│   │       │   ├── validation.js
-│   │       │   └── dashboard.js
-│   │       ├── images/
-│   │       │   └── logo.png
-│   │       ├── jsp/
-│   │       │   ├── common/
-│   │       │   │   ├── header.jsp
-│   │       │   │   ├── footer.jsp
-│   │       │   │   ├── nav.jsp
-│   │       │   │   └── error.jsp
-│   │       │   ├── auth/
-│   │       │   │   ├── login.jsp
-│   │       │   │   └── logout.jsp
-│   │       │   ├── patient/
-│   │       │   │   ├── list.jsp
-│   │       │   │   ├── add.jsp
-│   │       │   │   ├── edit.jsp
-│   │       │   │   └── detail.jsp
-│   │       │   ├── doctor/
-│   │       │   │   ├── list.jsp
-│   │       │   │   ├── schedule.jsp
-│   │       │   │   └── profile.jsp
-│   │       │   ├── appointment/
-│   │       │   │   ├── list.jsp
-│   │       │   │   ├── create.jsp
-│   │       │   │   └── calendar.jsp
-│   │       │   ├── billing/
-│   │       │   │   ├── list.jsp
-│   │       │   │   ├── create.jsp
-│   │       │   │   └── payment.jsp
-│   │       │   └── admin/
-│   │       │       ├── dashboard.jsp
-│   │       │       ├── users.jsp
-│   │       │       └── reports.jsp
-│   │       └── index.jsp
-├── docs/
+│   │       ├── assets/                   # 정적 리소스
+│   │       │   ├── css/
+│   │       │   │   ├── common.css
+│   │       │   │   ├── login.css
+│   │       │   │   ├── dashboard.css
+│   │       │   │   └── forms.css
+│   │       │   ├── js/
+│   │       │   │   ├── common.js
+│   │       │   │   ├── validation.js
+│   │       │   │   └── charts.js
+│   │       │   └── images/
+│   │       │       ├── logo.png
+│   │       │       └── icons/
+│   │       └── jsp/                      # JSP 페이지
+│   │           ├── auth/                 # 인증 관련
+│   │           │   ├── login.jsp
+│   │           │   └── access-denied.jsp
+│   │           ├── dashboard/            # 대시보드
+│   │           │   └── main.jsp
+│   │           ├── inventory/            # 물자관리
+│   │           │   ├── item-list.jsp
+│   │           │   ├── item-form.jsp
+│   │           │   ├── inventory-list.jsp
+│   │           │   ├── order-list.jsp
+│   │           │   └── order-form.jsp
+│   │           ├── hr/                   # 인사관리
+│   │           │   ├── employee-list.jsp
+│   │           │   ├── employee-form.jsp
+│   │           │   ├── payroll-list.jsp
+│   │           │   ├── leave-list.jsp
+│   │           │   └── attendance-list.jsp
+│   │           └── common/               # 공통 JSP
+│   │               ├── header.jsp
+│   │               ├── footer.jsp
+│   │               ├── sidebar.jsp
+│   │               └── pagination.jsp
+├── docs/                                 # 문서화
 │   ├── database/
 │   │   ├── DDL.sql
 │   │   ├── DML.sql
 │   │   └── ERD.png
-│   └── requirements/
-│       ├── 기능명세서.md
-│       └── 사용자매뉴얼.md
+│   ├── api/
+│   │   └── endpoints.md
+│   └── deployment/
+│       └── tomcat-setup.md
+├── scripts/                              # 스크립트
+│   ├── init-data.sql
+│   └── backup.sql
 ├── README.md
 ├── .gitignore
-└── LICENSE
+└── pom.xml (또는 build.gradle)
 ```
 
 ## 📝 커밋 컨벤션
