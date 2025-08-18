@@ -129,37 +129,100 @@ cd Team1
 ## 📁 폴더 구조 (초안)
 
 ```
-Team1/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   ├── com/
-│   │   │   │   └── hospital/
-│   │   │   │       ├── controller/
-│   │   │   │       ├── model/
-│   │   │   │       ├── dao/
-│   │   │   │       └── util/
-│   │   └── webapp/
-│   │       ├── WEB-INF/
-│   │       │   ├── web.xml
-│   │       │   └── lib/
-│   │       ├── css/
-│   │       ├── js/
-│   │       ├── images/
-│   │       └── jsp/
-│   │           ├── patient/
-│   │           ├── doctor/
-│   │           ├── admin/
-│   │           └── common/
-├── docs/
-│   ├── database/
-│   │   ├── DDL.sql
-│   │   └── DML.sql
-│   ├── requirements/
-│   └── design/
-├── README.md
-├── .gitignore
-└── LICENSE
+MediFlow/                                    # 🏥 의료 시스템 루트
+├── 📁 build/                               # 빌드 출력 디렉토리
+├── 📁 docs/                                # 📚 프로젝트 문서
+│   └── 📄 MediFlow_DB설계.sql              # 🗃️ 데이터베이스 설계서
+├── 📁 src/main/                            # 🔧 메인 소스 코드
+│   ├── 📁 java/com/mediflow/               # ☕ Java 소스 코드
+│   │   ├── 📁 controller/                  # MVC 컨트롤러 레이어
+│   │   │   ├── 📄 BaseServlet.java         # ⭐ 기본 서블릿 (완성)
+│   │   │   ├── 📁 auth/                    # 🔐 인증 관련 (팀원A)
+│   │   │   ├── 📁 dashboard/               # 📊 대시보드
+│   │   │   │   └── DashboardServlet.java   # ⭐ 완성
+│   │   │   ├── 📁 hr/                      # 👨‍💼 인사관리 (팀원D)
+│   │   │   ├── 📁 inventory/               # 📦 재고관리 (팀원B)
+│   │   │   └── 📁 order/                   # 🛒 주문관리 (팀원C)
+│   │   ├── 📁 dao/                         # 데이터 접근 객체
+│   │   │   └── 📄 BaseDAO.java             # ⭐ 기본 DAO (완성)
+│   │   ├── 📁 model/                       # ⭐ 데이터 모델 (11개 완성)
+│   │   │   ├── 📄 Department.java
+│   │   │   ├── 📄 Employee.java
+│   │   │   ├── 📄 Inventory.java
+│   │   │   ├── 📄 Item.java
+│   │   │   ├── 📄 ItemCategory.java
+│   │   │   ├── 📄 Order.java
+│   │   │   ├── 📄 OrderItem.java
+│   │   │   ├── 📄 Payroll.java
+│   │   │   ├── 📄 Position.java
+│   │   │   ├── 📄 Supplier.java
+│   │   │   └── 📄 User.java
+│   │   ├── 📁 test/                        # ⭐ 테스트 (3개 완성)
+│   │   │   ├── 📄 DBTestServlet.java
+│   │   │   ├── 📄 JSPTestServlet.java
+│   │   │   └── 📄 TestServlet.java
+│   │   └── 📁 util/                        # ⭐ 유틸리티 (5개 완성)
+│   │       ├── 📄 DBUtil.java
+│   │       ├── 📄 FileUploadUtil.java
+│   │       ├── 📄 PasswordUtil.java
+│   │       ├── 📄 SessionUtil.java
+│   │       └── 📄 ValidationUtil.java
+│   └── 📁 webapp/                          # 웹 리소스
+│       ├── 📁 css/                         # 스타일시트
+│       │   ├── 📄 common.css               # 🎨 공통 스타일
+│       │   └── 📄 responsive.css           # 📱 반응형 스타일
+│       ├── 📁 js/                          # JavaScript
+│       │   ├── 📄 common.js                # ⚡ 공통 스크립트
+│       │   ├── 📄 utils.js                 # 🛠️ 유틸리티 함수
+│       │   └── 📄 validation.js            # ✅ 클라이언트 검증
+│       ├── 📁 jsp/                         # JSP 페이지
+│       │   ├── 📁 common/                  # ⭐ 공통 JSP (4개 완성)
+│       │   │   ├── 📄 header.jsp           # 🎯 공통 헤더
+│       │   │   ├── 📄 footer.jsp           # 🦶 공통 푸터
+│       │   │   ├── 📄 navigation.jsp       # 🧭 네비게이션 메뉴
+│       │   │   └── 📄 error.jsp            # ❌ 오류 페이지
+│       │   ├── 📁 auth/                    # 🔐 인증 JSP (팀원A)
+│       │   │   ├── login.jsp
+│       │   │   ├── logout.jsp
+│       │   │   ├── access-denied.jsp
+│       │   │   └── user-profile.jsp
+│       │   ├── 📁 dashboard/               # ⭐ 대시보드 (완성)
+│       │   │   └── 📄 main.jsp
+│       │   ├── 📁 inventory/               # 📦 재고관리 JSP (팀원B)
+│       │   │   ├── item-list.jsp
+│       │   │   ├── item-form.jsp
+│       │   │   ├── inventory-list.jsp
+│       │   │   ├── inventory-form.jsp
+│       │   │   ├── category-list.jsp
+│       │   │   └── category-form.jsp
+│       │   ├── 📁 order/                   # 🛒 주문관리 JSP (팀원C)
+│       │   │   ├── order-list.jsp
+│       │   │   ├── order-form.jsp
+│       │   │   ├── order-detail.jsp
+│       │   │   ├── supplier-list.jsp
+│       │   │   └── supplier-form.jsp
+│       │   └── 📁 hr/                      # 👨‍💼 인사관리 JSP (팀원D)
+│       │       ├── employee-list.jsp
+│       │       ├── employee-form.jsp
+│       │       ├── payroll-list.jsp
+│       │       ├── payroll-form.jsp
+│       │       ├── department-list.jsp
+│       │       ├── department-form.jsp
+│       │       ├── position-list.jsp
+│       │       └── position-form.jsp
+│       ├── 📁 META-INF/
+│       │   └── 📄 MANIFEST.MF
+│       ├── 📁 test/                        # ⭐ 테스트 페이지 (완성)
+│       │   └── 📄 jsp-test.jsp
+│       ├── 📁 WEB-INF/                     # 웹 설정
+│       │   ├── 📁 lib/                     # ⭐ 라이브러리 (4개 완성)
+│       │   │   ├── 📄 jakarta.servlet.jsp.jstl-3.0.1.jar
+│       │   │   ├── 📄 jakarta.servlet.jsp.jstl-api-3.0.0.jar
+│       │   │   ├── 📄 lombok.jar
+│       │   │   └── 📄 ojdbc8-21.9.0.0.jar
+│       │   └── 📄 web.xml
+│       └── 📄 index.jsp                    # ⭐ 메인 홈페이지 (완성)
+
 ```
 
 ## 📝 커밋 컨벤션
