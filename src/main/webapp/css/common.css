@@ -1,0 +1,510 @@
+/* MediFlow 완전 개선 스타일 (텍스트 가독성 최우선) */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+/* ========== MediFlow 개선된 색상 시스템 ========== */
+:root {
+    --mediflow-primary: #1e4a72;        /* 더 진한 의료용 파란색 */
+    --mediflow-primary-light: #2e5a82;  
+    --mediflow-primary-dark: #0d2a4a;   
+    --mediflow-secondary: #34495e;       
+    --mediflow-success: #27ae60;         
+    --mediflow-warning: #f39c12;         
+    --mediflow-danger: #e74c3c;          
+    --mediflow-info: #3498db;            
+    --mediflow-light: #ecf0f1;           
+    --mediflow-dark: #2c3e50;            
+    --mediflow-gradient: linear-gradient(135deg, var(--mediflow-primary) 0%, var(--mediflow-primary-dark) 100%);
+    --mediflow-gradient-light: linear-gradient(135deg, var(--mediflow-primary-light) 0%, var(--mediflow-primary) 100%);
+}
+
+/* ========== 기본 설정 ========== */
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    color: var(--mediflow-dark);
+}
+
+/* ========== 네비게이션 바 (텍스트 가독성 강화) ========== */
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: white !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.navbar {
+    box-shadow: 0 2px 12px rgba(30, 74, 114, 0.2);
+    background: var(--mediflow-gradient) !important;
+    border: none;
+}
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    transition: all 0.3s ease;
+    color: white !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.navbar-nav .nav-link:hover {
+    background-color: rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+/* ========== 카드 헤더 (완전 가독성 해결) ========== */
+.card {
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(30, 74, 114, 0.1);
+    border: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(30, 74, 114, 0.2);
+}
+
+.card-header {
+    background: var(--mediflow-gradient) !important;
+    border-bottom: none;
+    font-weight: 600;
+    color: white !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.25rem;
+    position: relative;
+}
+
+/* 카드 헤더 내 모든 텍스트 요소 강제 흰색 */
+.card-header *,
+.card-header h1,
+.card-header h2,
+.card-header h3,
+.card-header h4,
+.card-header h5,
+.card-header h6,
+.card-header p,
+.card-header span,
+.card-header small,
+.card-header i {
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+
+.card-header.bg-primary {
+    background: var(--mediflow-gradient) !important;
+}
+
+.card-header.bg-primary * {
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+
+/* ========== 테스트 카운터 (완전 가독성 해결) ========== */
+.test-counter {
+    background: var(--mediflow-gradient) !important;
+    color: white !important;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(30, 74, 114, 0.25);
+    position: relative;
+    overflow: hidden;
+}
+
+.test-counter::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" fill="rgba(255,255,255,0.1)"><circle cx="20" cy="10" r="2"/><circle cx="50" cy="15" r="1.5"/><circle cx="80" cy="5" r="1"/></svg>') repeat;
+    pointer-events: none;
+}
+
+/* 테스트 카운터 내 모든 텍스트 강제 흰색 */
+.test-counter *,
+.test-counter h1,
+.test-counter h2,
+.test-counter h3,
+.test-counter h4,
+.test-counter h5,
+.test-counter h6,
+.test-counter p,
+.test-counter span,
+.test-counter small,
+.test-counter i {
+    color: white !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5) !important;
+    position: relative;
+    z-index: 2;
+}
+
+.test-counter .row {
+    position: relative;
+    z-index: 1;
+}
+
+/* ========== 테스트 섹션 ========== */
+.test-section {
+    margin-bottom: 1.8rem;
+    border-left: 4px solid var(--mediflow-primary);
+    background: linear-gradient(135deg, #fdfdff 0%, #ffffff 100%);
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.test-section:hover {
+    box-shadow: 0 4px 20px rgba(30, 74, 114, 0.15);
+    transform: translateY(-2px);
+}
+
+.test-section .card-header {
+    background: var(--mediflow-gradient) !important;
+    color: white !important;
+}
+
+.test-section .card-header * {
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+
+/* ========== 버튼 시스템 ========== */
+.btn {
+    margin: 2px;
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.btn-primary {
+    background: var(--mediflow-gradient);
+    color: white !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--mediflow-primary-dark) 0%, #081a2a 100%);
+    color: white !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, var(--mediflow-success) 0%, #1e8449 100%);
+    color: white !important;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, var(--mediflow-warning) 0%, #d68910 100%);
+    color: white !important;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--mediflow-danger) 0%, #c0392b 100%);
+    color: white !important;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--mediflow-primary);
+    color: var(--mediflow-primary);
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: var(--mediflow-primary);
+    color: white !important;
+    border-color: var(--mediflow-primary);
+}
+
+/* ========== 테이블 스타일 ========== */
+.table {
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(30, 74, 114, 0.1);
+    border: none;
+}
+
+.table th {
+    background: var(--mediflow-gradient) !important;
+    color: white !important;
+    border: none;
+    font-weight: 600;
+    padding: 1rem 0.75rem;
+    font-size: 0.9rem;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.table td {
+    padding: 0.875rem 0.75rem;
+    vertical-align: middle;
+    border-color: #f1f3f4;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(30, 74, 114, 0.05);
+    transform: scale(1.001);
+    transition: all 0.2s ease;
+}
+
+/* ========== 알림 메시지 개선 ========== */
+.alert {
+    border: none;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724 !important;
+    border-left-color: var(--mediflow-success);
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24 !important;
+    border-left-color: var(--mediflow-danger);
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    color: #856404 !important;
+    border-left-color: var(--mediflow-warning);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    color: #0c5460 !important;
+    border-left-color: var(--mediflow-info);
+}
+
+/* ========== 로그인 페이지 ========== */
+.login-container {
+    min-height: 100vh;
+    background: var(--mediflow-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.login-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" fill="rgba(255,255,255,0.1)"><circle cx="20" cy="10" r="2"/><circle cx="50" cy="15" r="1.5"/><circle cx="80" cy="5" r="1"/></svg>') repeat;
+}
+
+.login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem;
+    box-shadow: 0 20px 40px rgba(30, 74, 114, 0.3);
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-logo h2 {
+    color: var(--mediflow-primary);
+    font-weight: 700;
+    margin: 0;
+    font-size: 2rem;
+}
+
+.login-logo p {
+    color: var(--mediflow-secondary);
+    margin: 0.5rem 0 0 0;
+    font-size: 0.9rem;
+}
+
+/* ========== 대시보드 카드 ========== */
+.dashboard-card {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(30, 74, 114, 0.15);
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--mediflow-primary);
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(30, 74, 114, 0.25);
+}
+
+.dashboard-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--mediflow-primary);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* ========== 폼 스타일 ========== */
+.form-control {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    border-color: var(--mediflow-primary);
+    box-shadow: 0 0 0 0.2rem rgba(30, 74, 114, 0.15);
+    background-color: #fdfdff;
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--mediflow-dark);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* ========== 페이지네이션 ========== */
+.pagination {
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.page-link {
+    border-radius: 8px;
+    margin: 0 3px;
+    border: 2px solid #dee2e6;
+    color: var(--mediflow-primary);
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+}
+
+.page-link:hover {
+    background-color: var(--mediflow-light);
+    border-color: var(--mediflow-primary);
+    color: var(--mediflow-primary);
+}
+
+.page-item.active .page-link {
+    background: var(--mediflow-gradient);
+    border-color: var(--mediflow-primary);
+    color: white !important;
+}
+
+/* ========== 상태 뱃지 ========== */
+.badge {
+    font-size: 0.8em;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 600;
+    border: none;
+}
+
+.badge-pending { background: var(--mediflow-warning); color: white !important; }
+.badge-approved { background: var(--mediflow-success); color: white !important; }
+.badge-rejected { background: var(--mediflow-danger); color: white !important; }
+.badge-active { background: var(--mediflow-info); color: white !important; }
+
+/* ========== 검색 폼 ========== */
+.search-form {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 12px rgba(30, 74, 114, 0.1);
+    border-left: 4px solid var(--mediflow-primary);
+}
+
+/* ========== 반응형 디자인 ========== */
+@media (max-width: 768px) {
+    .table-responsive { font-size: 0.875rem; }
+    .btn-group { flex-direction: column; }
+    .btn-group .btn { margin-bottom: 8px; border-radius: 8px !important; }
+    .card { margin-bottom: 1rem; }
+    .dashboard-card { padding: 1.5rem; margin-bottom: 1.5rem; }
+    .dashboard-number { font-size: 2rem; }
+    .login-card { padding: 2rem; margin: 1rem; }
+    .test-counter { padding: 1rem; }
+    
+    /* 모바일에서 텍스트 더 진하게 */
+    .card-header *, 
+    .test-counter * {
+        text-shadow: 0 2px 6px rgba(0,0,0,0.6) !important;
+    }
+}
+
+/* ========== 애니메이션 ========== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+.fade-in { animation: fadeIn 0.6s ease-out; }
+.pulse { animation: pulse 2s infinite; }
+
+/* ========== 유틸리티 클래스 ========== */
+.text-mediflow-primary { color: var(--mediflow-primary) !important; }
+.bg-mediflow-primary { background-color: var(--mediflow-primary) !important; }
+.border-mediflow-primary { border-color: var(--mediflow-primary) !important; }
+
+.shadow-mediflow {
+    box-shadow: 0 4px 20px rgba(30, 74, 114, 0.15) !important;
+}
+
+.gradient-mediflow {
+    background: var(--mediflow-gradient) !important;
+    color: white !important;
+}
+
+/* ========== 강제 텍스트 가독성 보장 ========== */
+.bg-primary,
+.bg-primary *,
+[style*="background"]:not(.btn):not(.badge) *,
+.gradient-bg *,
+.header-bg *,
+.primary-bg * {
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
+
+/* ========== 최종 안전장치 ========== */
+[class*="gradient"] *,
+[class*="primary"] *,
+[class*="header"] *,
+[style*="linear-gradient"] *,
+[style*="background-color: #"] * {
+    color: white !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;
+}
