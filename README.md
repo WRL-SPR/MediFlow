@@ -1,8 +1,9 @@
 # Mediflow - 병원 ERP 시스템
+# Team1 : MediFlow - 병원 ERP 시스템
 
 ## 📋 프로젝트 소개
 
-Team1은 병원 운영의 효율성을 높이기 위한 Enterprise Resource Planning (ERP) 시스템입니다. 환자 관리, 의료진 스케줄링, 진료 기록 관리, 병원 자원 관리 등 병원 운영에 필요한 핵심 기능들을 통합적으로 제공합니다.
+MediFlow은 병원 운영의 효율성을 높이기 위한 Enterprise Resource Planning (ERP) 시스템입니다. 환자 관리, 의료진 스케줄링, 진료 기록 관리, 병원 자원 관리 등 병원 운영에 필요한 핵심 기능들을 통합적으로 제공합니다.
 
 ## 🛠 기술 스택
 
@@ -57,7 +58,8 @@ Team1은 병원 운영의 효율성을 높이기 위한 Enterprise Resource Plan
 2. Dynamic Web Project 생성
 3. Tomcat 10.1 서버 추가 및 설정
 4. Oracle JDBC 드라이버 라이브러리 추가
-5. 프로젝트 Build Path 설정
+5. Lombok 라이브러리 추가가
+6. 프로젝트 Build Path 설정
 
 ### Tomcat 10.1 설정
 
