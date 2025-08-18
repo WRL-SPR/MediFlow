@@ -130,89 +130,91 @@ cd Team1
 ## 📁 폴더 구조 (초안)
 
 ```
-HospitalERP/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── hospital/
-│   │   │           ├── controller/        # Servlet 컨트롤러
-│   │   │           │   ├── auth/         # 인증/권한
-│   │   │           │   ├── inventory/    # 물자관리
-│   │   │           │   ├── hr/           # 인사관리
-│   │   │           │   └── common/       # 공통 컨트롤러
-│   │   │           ├── model/            # VO/DTO (Lombok 사용)
-│   │   │           │   ├── auth/
-│   │   │           │   ├── inventory/
-│   │   │           │   ├── hr/
-│   │   │           │   └── common/
-│   │   │           ├── dao/              # 데이터 접근 계층
-│   │   │           │   ├── auth/
-│   │   │           │   ├── inventory/
-│   │   │           │   ├── hr/
-│   │   │           │   └── common/
-│   │   │           └── util/             # 유틸리티 클래스
-│   │   │               ├── DBUtil.java
-│   │   │               ├── PasswordUtil.java
-│   │   │               ├── DateUtil.java
-│   │   │               └── PermissionUtil.java
-│   │   └── webapp/
-│   │       ├── WEB-INF/
-│   │       │   ├── web.xml
-│   │       │   └── lib/
-│   │       │       ├── lombok.jar
-│   │       │       └── ojdbc8.jar
-│   │       ├── assets/                   # 정적 리소스
-│   │       │   ├── css/
-│   │       │   │   ├── common.css
-│   │       │   │   ├── login.css
-│   │       │   │   ├── dashboard.css
-│   │       │   │   └── forms.css
-│   │       │   ├── js/
-│   │       │   │   ├── common.js
-│   │       │   │   ├── validation.js
-│   │       │   │   └── charts.js
-│   │       │   └── images/
-│   │       │       ├── logo.png
-│   │       │       └── icons/
-│   │       └── jsp/                      # JSP 페이지
-│   │           ├── auth/                 # 인증 관련
-│   │           │   ├── login.jsp
-│   │           │   └── access-denied.jsp
-│   │           ├── dashboard/            # 대시보드
-│   │           │   └── main.jsp
-│   │           ├── inventory/            # 물자관리
-│   │           │   ├── item-list.jsp
-│   │           │   ├── item-form.jsp
-│   │           │   ├── inventory-list.jsp
-│   │           │   ├── order-list.jsp
-│   │           │   └── order-form.jsp
-│   │           ├── hr/                   # 인사관리
-│   │           │   ├── employee-list.jsp
-│   │           │   ├── employee-form.jsp
-│   │           │   ├── payroll-list.jsp
-│   │           │   ├── leave-list.jsp
-│   │           │   └── attendance-list.jsp
-│   │           └── common/               # 공통 JSP
-│   │               ├── header.jsp
-│   │               ├── footer.jsp
-│   │               ├── sidebar.jsp
-│   │               └── pagination.jsp
-├── docs/                                 # 문서화
-│   ├── database/
-│   │   ├── DDL.sql
-│   │   ├── DML.sql
-│   │   └── ERD.png
-│   ├── api/
-│   │   └── endpoints.md
-│   └── deployment/
-│       └── tomcat-setup.md
-├── scripts/                              # 스크립트
-│   ├── init-data.sql
-│   └── backup.sql
-├── README.md
-├── .gitignore
-└── pom.xml (또는 build.gradle)
+MediFlow/
+├── src/main/java/com/mediflow/
+│   ├── controller/
+│   │   ├── BaseServlet.java          ⭐ 팀장 작성
+│   │   ├── auth/
+│   │   │   └── LoginServlet.java     👤 팀원A (송경낭)
+│   │   ├── inventory/
+│   │   │   ├── ItemServlet.java      👤 팀원B (L)
+│   │   │   └── InventoryServlet.java 👤 팀원B (L)
+│   │   ├── order/
+│   │   │   └── OrderServlet.java     👤 팀원C (dooseok)
+│   │   ├── hr/
+│   │   │   ├── EmployeeServlet.java  👤 팀원D (hwon)
+│   │   │   └── PayrollServlet.java   👤 팀원D (hwon)
+│   │   └── dashboard/
+│   │       └── DashboardServlet.java 👤 팀원E (SEGA - 팀장)
+│   ├── model/                        ⭐ 팀장 작성 (모든 모델)
+│   │   ├── User.java
+│   │   ├── Employee.java
+│   │   ├── Item.java
+│   │   ├── Inventory.java            ⭐ 추가 필요
+│   │   ├── Order.java
+│   │   ├── OrderItem.java            ⭐ 추가 필요
+│   │   ├── Department.java
+│   │   ├── Position.java             ⭐ 추가 필요
+│   │   ├── Supplier.java             ⭐ 추가 필요
+│   │   ├── ItemCategory.java         ⭐ 추가 필요
+│   │   └── Payroll.java              ⭐ 추가 필요
+│   ├── dao/
+│   │   ├── BaseDAO.java              ⭐ 팀장 작성
+│   │   ├── UserDAO.java              👤 팀원A
+│   │   ├── ItemDAO.java              👤 팀원B
+│   │   ├── InventoryDAO.java         👤 팀원B
+│   │   ├── OrderDAO.java             👤 팀원C
+│   │   ├── EmployeeDAO.java          👤 팀원D
+│   │   └── PayrollDAO.java           👤 팀원D
+│   └── util/                         ⭐ 팀장 작성 (모든 유틸)
+│       ├── DBUtil.java
+│       ├── SessionUtil.java
+│       ├── PasswordUtil.java
+│       └── ValidationUtil.java
+├── src/main/webapp/
+│   ├── WEB-INF/
+│   │   ├── web.xml                   ⭐ 팀장 작성
+│   │   └── lib/
+│   │       ├── lombok.jar            ⭐ 팀장 준비
+│   │       ├── ojdbc8.jar            ⭐ 팀장 준비
+│   │       ├── jstl-1.2.jar          ⭐ 추가 필요
+│   │       └── standard-1.1.2.jar    ⭐ 추가 필요
+│   ├── css/
+│   │   ├── common.css                ⭐ 팀장 작성
+│   │   └── bootstrap.min.css         ⭐ 추가 권장 (CDN 대신)
+│   ├── js/
+│   │   ├── common.js                 ⭐ 팀장 작성
+│   │   └── bootstrap.bundle.min.js   ⭐ 추가 권장 (CDN 대신)
+│   ├── jsp/
+│   │   ├── common/
+│   │   │   ├── header.jsp            ⭐ 팀장 작성
+│   │   │   └── footer.jsp            ⭐ 팀장 작성
+│   │   ├── auth/                     👤 팀원A (송경낭)
+│   │   │   ├── login.jsp
+│   │   │   └── access-denied.jsp
+│   │   ├── inventory/                👤 팀원B (L)
+│   │   │   ├── item-list.jsp
+│   │   │   ├── item-form.jsp
+│   │   │   └── inventory-list.jsp
+│   │   ├── order/                    👤 팀원C (dooseok)
+│   │   │   ├── order-list.jsp
+│   │   │   └── order-form.jsp
+│   │   ├── hr/                       👤 팀원D (hwon)
+│   │   │   ├── employee-list.jsp
+│   │   │   ├── employee-form.jsp
+│   │   │   └── payroll-list.jsp
+│   │   └── dashboard/                👤 팀원E (SEGA)
+│   │       └── main.jsp
+│   ├── images/                       ⭐ 추가 권장
+│   │   └── logo.png
+│   └── index.jsp                     ⭐ 팀장 작성
+├── docs/                             ⭐ 팀장 작성
+│   ├── MediFlow_DB설계서.sql
+│   ├── MediFlow_개발가이드.pdf
+│   └── README.md
+├── .gitignore                        ⭐ 추가 필요
+├── pom.xml                           ⭐ Maven 사용시 필요
+└── build.gradle                      ⭐ Gradle 사용시 필요
 ```
 
 ## 📝 커밋 컨벤션
