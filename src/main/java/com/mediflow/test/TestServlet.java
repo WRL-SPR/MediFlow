@@ -1,152 +1,252 @@
 package com.mediflow.test;
 
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.PrintWriter;
 import com.mediflow.util.DBUtil;
 import com.mediflow.util.PasswordUtil;
+import com.mediflow.util.SessionUtil;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
 
-/**
- * MediFlow 시스템 테스트 서블릿
- */
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+
 @WebServlet("/test")
 public class TestServlet extends HttpServlet {
-    
+
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
-        
+
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
         response.setContentType("text/html;charset=UTF-8");
-        PrintWriter out = response.getWriter();
-        
-        // HTML 시작
-        out.println("""
-            <!DOCTYPE html>
-            <html lang="ko">
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>MediFlow 시스템 테스트</title>
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-                <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-                <style>
-                    .test-success { color: #28a745; }
-                    .test-fail { color: #dc3545; }
-                    .test-info { color: #17a2b8; }
-                </style>
-            </head>
-            <body class="bg-light">
-            <div class="container mt-4">
-                <div class="row justify-content-center">
-                    <div class="col-md-10">
-                        <div class="card">
-                            <div class="card-header bg-primary text-white">
-                                <h3><i class="fas fa-heartbeat me-2"></i>MediFlow 시스템 테스트</h3>
-                            </div>
-                            <div class="card-body">
-            """);
-        
-        // 환경 정보 출력
-        out.println("<h4><i class='fas fa-server me-2'></i>시스템 환경 정보</h4>");
-        out.println("<div class='row mb-4'>");
-        
-        out.println("<div class='col-md-6'>");
-        out.println("<table class='table table-sm'>");
-        out.println("<tr><th>Java 버전</th><td class='test-info'>" + System.getProperty("java.version") + "</td></tr>");
-        out.println("<tr><th>Java 벤더</th><td>" + System.getProperty("java.vendor") + "</td></tr>");
-        out.println("<tr><th>운영체제</th><td>" + System.getProperty("os.name") + " " + System.getProperty("os.version") + "</td></tr>");
-        out.println("<tr><th>서버 정보</th><td>" + getServletContext().getServerInfo() + "</td></tr>");
-        out.println("</table>");
-        out.println("</div>");
-        
-        out.println("<div class='col-md-6'>");
-        out.println("<table class='table table-sm'>");
-        out.println("<tr><th>컨텍스트 경로</th><td>" + request.getContextPath() + "</td></tr>");
-        out.println("<tr><th>서버 포트</th><td>" + request.getServerPort() + "</td></tr>");
-        out.println("<tr><th>인코딩</th><td>" + request.getCharacterEncoding() + "</td></tr>");
-        out.println("<tr><th>현재 시간</th><td>" + new java.util.Date() + "</td></tr>");
-        out.println("</table>");
-        out.println("</div>");
-        
-        out.println("</div>");
-        
-        // 테스트 결과 섹션
-        out.println("<h4><i class='fas fa-check-circle me-2'></i>테스트 결과</h4>");
-        
-        // 1. 데이터베이스 연결 테스트
-        out.println("<div class='alert alert-light border'>");
-        out.println("<strong>1. 데이터베이스 연결 테스트</strong><br>");
-        try {
-            boolean dbTest = DBUtil.testConnection();
-            if (dbTest) {
-                out.println("<i class='fas fa-check-circle test-success'></i> DB 연결 성공");
-            } else {
-                out.println("<i class='fas fa-times-circle test-fail'></i> DB 연결 실패");
-            }
-        } catch (Exception e) {
-            out.println("<i class='fas fa-times-circle test-fail'></i> DB 연결 오류: " + e.getMessage());
+
+        // 쿼리 파라미터
+        final String testPw = n(request.getParameter("pw"));
+        final boolean rotate = "1".equals(n(request.getParameter("rotate")));
+
+        // 세션 회전 시뮬레이션(선택)
+        if (rotate) {
+            SessionUtil.rotateSession(request);
         }
-        out.println("</div>");
-        
-        // 2. 비밀번호 유틸리티 테스트
-        out.println("<div class='alert alert-light border'>");
-        out.println("<strong>2. 비밀번호 유틸리티 테스트</strong><br>");
-        try {
-            String testPassword = "admin123";
-            String hashedPassword = PasswordUtil.simpleHash(testPassword);
-            boolean verifyResult = PasswordUtil.verifyPassword(testPassword, hashedPassword);
-            
-            out.println("<i class='fas fa-check-circle test-success'></i> 비밀번호 해시: " + hashedPassword + "<br>");
-            out.println("<i class='fas fa-" + (verifyResult ? "check" : "times") + "-circle " + 
-                       (verifyResult ? "test-success" : "test-fail") + "'></i> 비밀번호 검증: " + 
-                       (verifyResult ? "성공" : "실패"));
-        } catch (Exception e) {
-            out.println("<i class='fas fa-times-circle test-fail'></i> 비밀번호 테스트 오류: " + e.getMessage());
-        }
-        out.println("</div>");
-        
-        // 3. 세션 테스트
-        out.println("<div class='alert alert-light border'>");
-        out.println("<strong>3. 세션 테스트</strong><br>");
-        try {
-            out.println("<i class='fas fa-info-circle test-info'></i> 세션 ID: " + request.getSession().getId() + "<br>");
-            out.println("<i class='fas fa-info-circle test-info'></i> 세션 생성 시간: " + new java.util.Date(request.getSession().getCreationTime()) + "<br>");
-            out.println("<i class='fas fa-check-circle test-success'></i> 세션 정상 작동");
-        } catch (Exception e) {
-            out.println("<i class='fas fa-times-circle test-fail'></i> 세션 테스트 오류: " + e.getMessage());
-        }
-        out.println("</div>");
-        
-        // 4. JSP/JSTL 테스트
-        out.println("<div class='alert alert-light border'>");
-        out.println("<strong>4. JSP/JSTL 테스트</strong><br>");
-        out.println("<a href='" + request.getContextPath() + "/jsp-test' class='btn btn-sm btn-outline-primary'>");
-        out.println("<i class='fas fa-external-link-alt me-1'></i>JSP 테스트 페이지로 이동");
-        out.println("</a>");
-        out.println("</div>");
-        
-        // 빠른 링크
-        out.println("<h4><i class='fas fa-link me-2'></i>빠른 테스트 링크</h4>");
-        out.println("<div class='d-flex gap-2 flex-wrap'>");
-        out.println("<a href='" + request.getContextPath() + "/' class='btn btn-primary'><i class='fas fa-home me-1'></i>메인 페이지</a>");
-        out.println("<a href='" + request.getContextPath() + "/login?action=form' class='btn btn-success'><i class='fas fa-sign-in-alt me-1'></i>로그인</a>");
-        out.println("<a href='" + request.getContextPath() + "/dashboard' class='btn btn-info'><i class='fas fa-tachometer-alt me-1'></i>대시보드</a>");
-        out.println("<a href='" + request.getContextPath() + "/db-test' class='btn btn-warning'><i class='fas fa-database me-1'></i>DB 상세 테스트</a>");
-        out.println("</div>");
-        
-        // HTML 종료
-        out.println("""
-                            </div>
+
+        try (PrintWriter out = response.getWriter()) {
+            out.println("""
+                <!DOCTYPE html>
+                <html lang="ko">
+                <head>
+                  <meta charset="UTF-8">
+                  <meta name="viewport" content="width=device-width, initial-scale=1">
+                  <title>MediFlow 시스템 테스트(진단 강화)</title>
+                  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+                  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+                  <style>
+                     .test-success{color:#28a745}.test-fail{color:#dc3545}.test-info{color:#17a2b8}
+                     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+                     .small{font-size:.9rem} .break{word-break:break-all}
+                  </style>
+                </head>
+                <body class="bg-light">
+                <div class="container mt-4">
+                  <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                      <div class="card">
+                        <div class="card-header bg-primary text-white">
+                          <h3 class="m-0"><i class="fas fa-heartbeat me-2"></i>MediFlow 시스템 테스트 (진단 강화)</h3>
                         </div>
-                    </div>
-                </div>
-            </div>
-            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-            </body>
-            </html>
+                        <div class="card-body">
             """);
+
+            // ─────────────────────────────────────────────────────────────
+            // 0) 빠른 액션/링크
+            out.println("<div class='d-flex flex-wrap gap-2 mb-3'>");
+            out.println(btnLink(request, "/", "primary", "fa-home", "메인"));
+            out.println(btnLink(request, "/login?action=form", "success", "fa-sign-in-alt", "로그인"));
+            out.println(btnLink(request, "/dashboard", "info", "fa-tachometer-alt", "대시보드"));
+            out.println(btnLink(request, "/db-test", "warning", "fa-database", "DB 상세 테스트"));
+            out.println(btnLink(request, "/test?rotate=1", "secondary", "fa-sync", "세션 회전(rotate)"));
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            // 1) 환경 정보
+            out.println("<h5 class='mt-3'><i class='fas fa-server me-2'></i>시스템 환경</h5>");
+            out.println("<div class='row mb-3'>");
+            out.println("<div class='col-md-6'><table class='table table-sm'>");
+            out.println(row("Java 버전", sys("java.version"), true));
+            out.println(row("Java 벤더", sys("java.vendor")));
+            out.println(row("OS", sys("os.name") + " " + sys("os.version")));
+            out.println(row("서버", escape(getServletContext().getServerInfo())));
+            out.println("</table></div>");
+            out.println("<div class='col-md-6'><table class='table table-sm'>");
+            out.println(row("컨텍스트", escape(request.getContextPath())));
+            out.println(row("포트", String.valueOf(request.getServerPort())));
+            out.println(row("인코딩", escape(request.getCharacterEncoding())));
+            out.println(row("현재시간", new java.util.Date().toString()));
+            out.println("</table></div>");
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            // 2) DB 연결(시간/메타데이터)
+            out.println("<h5 class='mt-3'><i class='fas fa-database me-2'></i>DB 연결</h5>");
+            out.println("<div class='alert alert-light border'>");
+            try {
+                long t0 = System.nanoTime();
+                boolean dbOk = DBUtil.testConnection();
+                long elapsed1 = (System.nanoTime() - t0) / 1_000_000;
+
+                out.println(icon(dbOk) + " DB 연결 : " + (dbOk ? "성공" : "실패") +
+                        " <span class='text-muted'>(약 " + elapsed1 + " ms)</span><br>");
+
+                // 메타데이터
+                try (Connection con = DBUtil.getConnection()) {
+                    DatabaseMetaData md = con.getMetaData();
+                    out.println("<div class='mt-2 small mono break'>");
+                    out.println("Driver : " + escape(md.getDriverName()) + " " + escape(md.getDriverVersion()) + "<br>");
+                    out.println("DB     : " + escape(md.getDatabaseProductName()) + " " + escape(md.getDatabaseProductVersion()) + "<br>");
+                    out.println("URL    : " + escape(nullSafe(md.getURL())) + "<br>");
+                    out.println("</div>");
+                } catch (Exception metaE) {
+                    out.println("<div class='text-muted small'>메타데이터 조회 실패: " + escape(metaE.getMessage()) + "</div>");
+                }
+            } catch (Exception e) {
+                out.println(fail("DB 오류: " + escape(e.getMessage())));
+            }
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            // 3) 비밀번호 유틸 (입력 기반 검사)
+            out.println("<h5 class='mt-3'><i class='fas fa-key me-2'></i>비밀번호 유틸</h5>");
+            out.println("<div class='alert alert-light border'>");
+
+            // 입력 폼
+            out.println("<form method='get' class='row g-2 mb-3'>");
+            out.println("<div class='col-sm-8'><input name='pw' type='text' class='form-control' placeholder='테스트 비밀번호 입력' value='" + escape(testPw) + "'/></div>");
+            out.println("<div class='col-sm-4 d-grid'><button class='btn btn-outline-primary' type='submit'><i class='fas fa-play me-1'></i>검사</button></div>");
+            out.println("</form>");
+
+            final String inputPw = testPw.isEmpty() ? "admin123" : testPw;
+            out.println("<div class='small text-muted mb-2'>입력값: <span class='mono'>" + escape(inputPw) + "</span></div>");
+
+            try {
+                // 신규(Salt+SHA-256 → Base64)
+                String salted = PasswordUtil.encode(inputPw);
+                boolean saltedMatch = PasswordUtil.matches(inputPw, salted);
+
+                out.println(sectionTitle("신규(Salt+SHA-256 → Base64)"));
+                out.println(kv("해시(Base64)", salted));
+                out.println(kv("검증", flag(saltedMatch)));
+
+                // 레거시(MD5 hex)
+                String md5 = PasswordUtil.simpleHash(inputPw);
+                boolean md5Match = PasswordUtil.matches(inputPw, md5);
+
+                out.println(sectionTitle("레거시(MD5 hex)"));
+                out.println(kv("MD5(hex)", md5 + " (len=" + md5.length() + ")"));
+                out.println(kv("검증", flag(md5Match)));
+
+                // 평문
+                boolean plainMatch = PasswordUtil.matches(inputPw, inputPw);
+                out.println(sectionTitle("평문(초기 seed 대비)"));
+                out.println(kv("원문", inputPw));
+                out.println(kv("검증", flag(plainMatch)));
+
+            } catch (Exception e) {
+                out.println(fail("비밀번호 테스트 오류: " + escape(e.getMessage())));
+            }
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            // 4) 세션/쿠키 진단
+            out.println("<h5 class='mt-3'><i class='fas fa-user-lock me-2'></i>세션/쿠키</h5>");
+            out.println("<div class='alert alert-light border'>");
+            try {
+                HttpSession s = request.getSession();
+                int ttl = s.getMaxInactiveInterval();
+                out.println(kv("세션 ID", s.getId()));
+                out.println(kv("생성 시각", new java.util.Date(s.getCreationTime()).toString()));
+                out.println(kv("최근 접근", new java.util.Date(s.getLastAccessedTime()).toString()));
+                out.println(kv("세션 만료(초)", String.valueOf(ttl)));
+
+                // 로그인 플래그
+                boolean loggedIn = SessionUtil.isLoggedIn(request);
+                out.println(kv("로그인 상태", flag(loggedIn)));
+
+                // cookie 요약
+                Cookie[] cookies = request.getCookies();
+                out.println("<div class='mt-2 small'><strong>쿠키</strong></div>");
+                if (cookies != null) {
+                    out.println("<ul class='small mono'>");
+                    for (Cookie c : cookies) {
+                        out.println("<li>" + escape(c.getName()) + "=" + escape(c.getValue()) + "</li>");
+                    }
+                    out.println("</ul>");
+                } else {
+                    out.println("<div class='small text-muted'>쿠키 없음</div>");
+                }
+            } catch (Exception e) {
+                out.println(fail("세션 테스트 오류: " + escape(e.getMessage())));
+            }
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            // 5) 요청 헤더 요약(권한 문제 디버깅 시 편리)
+            out.println("<h5 class='mt-3'><i class='fas fa-list me-2'></i>요청 헤더</h5>");
+            out.println("<div class='alert alert-light border small'>");
+            out.println("<div class='mono break'>");
+            var names = request.getHeaderNames();
+            while (names.hasMoreElements()) {
+                String name = names.nextElement();
+                out.println(escape(name) + ": " + escape(request.getHeader(name)) + "<br>");
+            }
+            out.println("</div>");
+            out.println("</div>");
+
+            // ─────────────────────────────────────────────────────────────
+            out.println("""
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+                </body>
+                </html>
+            """);
+        }
+    }
+
+    // ────────────────────────────── 헬퍼들 ──────────────────────────────
+    private static String n(String s) { return s == null ? "" : s.trim(); }
+    private static String sys(String k) { return System.getProperty(k, ""); }
+    private static String nullSafe(String s) { return s == null ? "" : s; }
+
+    private static String escape(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private static String icon(boolean ok) {
+        return ok
+                ? "<i class='fas fa-check-circle test-success'></i>"
+                : "<i class='fas fa-times-circle test-fail'></i>";
+    }
+    private static String flag(boolean ok) { return ok ? "<span class='test-success'>성공</span>" : "<span class='test-fail'>실패</span>"; }
+
+    private static String row(String key, String val) { return row(key, val, false); }
+    private static String row(String key, String val, boolean highlight) {
+        String v = highlight ? "<span class='test-info mono'>" + escape(val) + "</span>" : escape(val);
+        return "<tr><th>" + escape(key) + "</th><td>" + v + "</td></tr>";
+    }
+    private static String kv(String key, String val) {
+        return "<div class='small'><strong>" + escape(key) + ":</strong> <span class='mono break'>" + escape(val) + "</span></div>";
+    }
+    private static String fail(String msg) { return "<div class='small text-danger'><i class='fas fa-exclamation-triangle me-1'></i>" + msg + "</div>"; }
+    private static String sectionTitle(String t) { return "<div class='mt-3 mb-1'><strong>" + escape(t) + "</strong></div>"; }
+
+    private static String btnLink(HttpServletRequest req, String path, String color, String icon, String label) {
+        String href = req.getContextPath() + path;
+        return "<a href='" + escape(href) + "' class='btn btn-" + color + " btn-sm'>"
+                + "<i class='fas " + escape(icon) + " me-1'></i>" + escape(label) + "</a>";
     }
 }
