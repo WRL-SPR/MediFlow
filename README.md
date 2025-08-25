@@ -47,7 +47,7 @@ MediFlow은 병원 운영의 효율성을 높이기 위한 Enterprise Resource P
 
 ### 필수 요구사항
 
-- Java JDK 11 이상
+- Java JDK 17 이상
 - Eclipse IDE 2023-12 이상
 - Apache Tomcat 10.1
 - Oracle Database 19c 이상
