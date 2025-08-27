@@ -23,137 +23,89 @@
             position: relative;
             overflow: hidden;
         }
-        
         .hero-section::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
             background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="0,100 1000,0 1000,100"/></svg>') no-repeat bottom center;
             background-size: cover;
         }
-        
-        .hero-content {
-            position: relative;
-            z-index: 1;
-        }
-        
-        .feature-card {
-            transition: all 0.3s ease;
-            height: 100%;
-            border: none;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-        }
-        
+        .hero-content { position: relative; z-index: 1; }
+        .feature-card { transition: all 0.3s ease; height: 100%; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .feature-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
         .feature-icon {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
+            font-size: 3.5rem; margin-bottom: 20px;
             background: linear-gradient(135deg, #007bff, #0056b3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
-        
-        .system-info {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 80px 0;
-        }
-        
+        .system-info { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 80px 0; }
         .tech-badge {
-            background: white;
-            padding: 15px 25px;
-            border-radius: 50px;
-            margin: 8px;
-            display: inline-block;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
+            background: white; padding: 15px 25px; border-radius: 50px; margin: 8px; display: inline-block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease;
         }
-        
-        .tech-badge:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-        }
-        
-        .stats-section {
-            background: #fff;
-            padding: 60px 0;
-        }
-        
-        .stat-card {
-            text-align: center;
-            padding: 30px 20px;
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-        }
-        
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-        
+        .tech-badge:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .stats-section { background: #fff; padding: 60px 0; }
+        .stat-card { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%); border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); }
         .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
+            font-size: 2.5rem; font-weight: 700;
             background: linear-gradient(135deg, #007bff, #0056b3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
-        
-        .floating-elements {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-        
-        .floating-element {
-            position: absolute;
-            opacity: 0.1;
-            animation: float 6s ease-in-out infinite;
-        }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(180deg); }
-        }
-        
-        .cta-section {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 80px 0;
-            text-align: center;
-        }
+        .floating-elements { position: absolute; width: 100%; height: 100%; overflow: hidden; }
+        .floating-element { position: absolute; opacity: 0.1; animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(180deg); } }
+        .cta-section { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 80px 0; text-align: center; }
     </style>
 </head>
 <body>
-    <!-- Navigation (로그인 상태에 따라 표시) -->
-    <c:if test="${not empty sessionScope.username}">
-        <!-- 간단한 네비게이션 (로그인됨) -->
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <div class="container">
-                <a class="navbar-brand" href="#">
-                    <i class="fas fa-heartbeat me-2"></i>MediFlow
-                </a>
-                <div class="navbar-nav ms-auto">
-                    <span class="navbar-text me-3">
-                        <i class="fas fa-user me-1"></i>${sessionScope.username}님
-                    </span>
-                    <a class="nav-link" href="${pageContext.request.contextPath}/dashboard">
-                        <i class="fas fa-tachometer-alt me-1"></i>대시보드
-                    </a>
-                </div>
-            </div>
-        </nav>
-    </c:if>
+
+    <!-- 로그인 상태 플래그 (한 번만 계산해서 곳곳에 사용) -->
+    <c:set var="isLoggedIn" value="${not empty sessionScope.username}" />
+
+    <!-- 상단 네비게이션: 로그인/로그아웃 자동 전환 -->
+    <nav class="navbar navbar-expand-lg ${isLoggedIn ? 'navbar-dark bg-primary' : 'navbar-light bg-light'}">
+      <div class="container">
+        <a class="navbar-brand" href="${pageContext.request.contextPath}/">
+          <i class="fas fa-heartbeat me-2"></i>MediFlow
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-3">
+          <c:choose>
+            <c:when test="${isLoggedIn}">
+              <span class="navbar-text">
+                <i class="fas fa-user me-1"></i>${sessionScope.username}님
+                <c:if test="${not empty sessionScope.userRole}">
+                  <small class="ms-2 badge bg-warning text-dark">${sessionScope.userRole}</small>
+                </c:if>
+              </span>
+
+              <a class="btn btn-outline-light" href="${pageContext.request.contextPath}/dashboard">
+                <i class="fas fa-tachometer-alt me-1"></i>대시보드
+              </a>
+
+              <!-- GET 로그아웃 (LoginServlet?action=logout과 호환) -->
+              <a class="btn btn-light" href="${pageContext.request.contextPath}/login?action=logout">
+                <i class="fas fa-sign-out-alt me-1"></i>로그아웃
+              </a>
+              <%-- 보안상 POST 로그아웃으로 바꿀 경우:
+              <form method="post" action="${pageContext.request.contextPath}/auth/logout" class="d-inline">
+                <button class="btn btn-light" type="submit">
+                  <i class="fas fa-sign-out-alt me-1"></i>로그아웃
+                </button>
+              </form>
+              --%>
+            </c:when>
+
+            <c:otherwise>
+              <a class="btn btn-primary" href="${pageContext.request.contextPath}/login?action=form">
+                <i class="fas fa-sign-in-alt me-1"></i>로그인
+              </a>
+            </c:otherwise>
+          </c:choose>
+        </div>
+      </div>
+    </nav>
 
     <!-- Hero Section -->
     <section class="hero-section">
@@ -188,10 +140,10 @@
                         </small>
                     </p>
                     
+                    <!-- Hero 버튼: 로그인/로그아웃 전환 -->
                     <div class="d-flex justify-content-center gap-3 flex-wrap" data-aos="fade-up" data-aos-delay="800">
                         <c:choose>
-                            <c:when test="${not empty sessionScope.username}">
-                                <!-- 로그인된 사용자 -->
+                            <c:when test="${isLoggedIn}">
                                 <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-light btn-lg">
                                     <i class="fas fa-tachometer-alt me-2"></i>대시보드로 이동
                                 </a>
@@ -200,7 +152,6 @@
                                 </a>
                             </c:when>
                             <c:otherwise>
-                                <!-- 미로그인 사용자 -->
                                 <a href="${pageContext.request.contextPath}/login?action=form" class="btn btn-light btn-lg">
                                     <i class="fas fa-sign-in-alt me-2"></i>시스템 로그인
                                 </a>
@@ -217,117 +168,79 @@
             </div>
         </div>
     </section>
-    <!-- 현재 index.jsp에 추가할 개선사항들 -->
 
-<!-- 1. 에러 처리 및 메시지 표시 (Hero Section 아래 추가) -->
-<c:if test="${not empty param.message}">
-    <div class="container mt-3">
-        <div class="alert alert-info alert-dismissible fade show" role="alert">
-            <i class="fas fa-info-circle me-2"></i>
-            ${param.message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <!-- 메시지 표시 -->
+    <c:if test="${not empty param.message}">
+        <div class="container mt-3">
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                ${param.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         </div>
-    </div>
-</c:if>
+    </c:if>
 
-<c:if test="${not empty param.error}">
-    <div class="container mt-3">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle me-2"></i>
-            ${param.error}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <c:if test="${not empty param.error}">
+        <div class="container mt-3">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                ${param.error}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         </div>
-    </div>
-</c:if>
+    </c:if>
 
-<!-- 2. 빠른 접근 메뉴 (로그인된 사용자용) -->
-<c:if test="${not empty sessionScope.username}">
-    <section class="py-4 bg-primary">
-        <div class="container">
-            <div class="row text-center">
-                <div class="col-12">
-                    <h5 class="text-white mb-3">
-                        <i class="fas fa-rocket me-2"></i>빠른 접근
-                    </h5>
-                    <div class="d-flex justify-content-center gap-2 flex-wrap">
-                        <a href="${pageContext.request.contextPath}/item?action=list" class="btn btn-light btn-sm">
-                            <i class="fas fa-boxes me-1"></i>물품목록
-                        </a>
-                        <a href="${pageContext.request.contextPath}/inventory?action=list" class="btn btn-light btn-sm">
-                            <i class="fas fa-warehouse me-1"></i>재고현황
-                        </a>
-                        <a href="${pageContext.request.contextPath}/order?action=list" class="btn btn-light btn-sm">
-                            <i class="fas fa-shopping-cart me-1"></i>주문현황
-                        </a>
-                        <c:if test="${sessionScope.userRole == 'ADMIN' || sessionScope.userRole == 'MANAGER'}">
-                            <a href="${pageContext.request.contextPath}/employee?action=list" class="btn btn-light btn-sm">
-                                <i class="fas fa-users me-1"></i>직원관리
+    <!-- 빠른 접근 (로그인 사용자만) -->
+    <c:if test="${isLoggedIn}">
+        <section class="py-4 bg-primary">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-12">
+                        <h5 class="text-white mb-3">
+                            <i class="fas fa-rocket me-2"></i>빠른 접근
+                        </h5>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                            <a href="${pageContext.request.contextPath}/item?action=list" class="btn btn-light btn-sm">
+                                <i class="fas fa-boxes me-1"></i>물품목록
                             </a>
-                        </c:if>
+                            <a href="${pageContext.request.contextPath}/inventory?action=list" class="btn btn-light btn-sm">
+                                <i class="fas fa-warehouse me-1"></i>재고현황
+                            </a>
+                            <a href="${pageContext.request.contextPath}/order?action=list" class="btn btn-light btn-sm">
+                                <i class="fas fa-shopping-cart me-1"></i>주문현황
+                            </a>
+                            <c:if test="${sessionScope.userRole == 'ADMIN' || sessionScope.userRole == 'MANAGER'}">
+                                <a href="${pageContext.request.contextPath}/employee?action=list" class="btn btn-light btn-sm">
+                                    <i class="fas fa-users me-1"></i>직원관리
+                                </a>
+                            </c:if>
+                        </div>
                     </div>
                 </div>
             </div>
+        </section>
+    </c:if>
+
+    <!-- 시스템 상태 영역(footer에 표시) -->
+    <div class="col-md-6 text-md-end">
+        <div class="mb-2">
+            <small id="system-status" class="text-muted">
+                <i class="fas fa-spinner fa-spin me-1"></i>상태 확인중...
+            </small>
         </div>
-    </section>
-</c:if>
+    </div>
 
-<!-- 3. 시스템 상태 실시간 표시 (JavaScript 추가) -->
-<script>
-// 시스템 상태 체크 함수
-async function checkSystemStatus() {
-    try {
-        const response = await fetch('${pageContext.request.contextPath}/system/status');
-        const data = await response.json();
-        
-        const statusElement = document.querySelector('#system-status');
-        if (statusElement) {
-            if (data.status === 'OK') {
-                statusElement.innerHTML = `
-                    <i class="fas fa-check-circle text-success me-1"></i>
-                    시스템 정상 운영중
-                `;
-            } else {
-                statusElement.innerHTML = `
-                    <i class="fas fa-exclamation-triangle text-warning me-1"></i>
-                    시스템 점검중
-                `;
-            }
-        }
-    } catch (error) {
-        console.log('시스템 상태 확인 실패:', error);
-    }
-}
-
-	// 페이지 로드시 시스템 상태 확인
-	document.addEventListener('DOMContentLoaded', function() {
-	    checkSystemStatus();
-	    // 30초마다 상태 확인
-	    setInterval(checkSystemStatus, 30000);
-	});
-	</script>
-	
-	<!-- 4. Footer에 시스템 상태 표시 영역 추가 -->
-	<div class="col-md-6 text-md-end">
-	    <div class="mb-2">
-	        <small id="system-status" class="text-muted">
-	            <i class="fas fa-spinner fa-spin me-1"></i>상태 확인중...
-	        </small>
-	    </div>
-	    <!-- 기존 footer 내용... -->
-	</div>
-	
-	<!-- 5. 개발 모드일 때만 표시되는 디버그 정보 -->
-	<%-- 개발 환경에서만 표시 --%>
-	<c:if test="${pageContext.request.serverName == 'localhost'}">
-	    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
-	        <div class="bg-dark text-white p-2 rounded small">
-	            <strong>🔧 DEV MODE</strong><br>
-	            Session: ${sessionScope.username}<br>
-	            Role: ${sessionScope.userRole}<br>
-	            Context: ${pageContext.request.contextPath}
-	        </div>
-	    </div>
-	</c:if>
+    <!-- DEV 모드 디버그 박스 -->
+    <c:if test="${pageContext.request.serverName == 'localhost'}">
+        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+            <div class="bg-dark text-white p-2 rounded small">
+                <strong>🔧 DEV MODE</strong><br>
+                Session: ${sessionScope.username}<br>
+                Role: ${sessionScope.userRole}<br>
+                Context: ${pageContext.request.contextPath}
+            </div>
+        </div>
+    </c:if>
 
     <!-- Stats Section -->
     <section class="stats-section">
@@ -376,7 +289,6 @@ async function checkSystemStatus() {
             </div>
             
             <div class="row g-4">
-                <!-- 물품관리 -->
                 <div class="col-lg-3 col-md-6">
                     <div class="card feature-card h-100 text-center p-4">
                         <div class="card-body">
@@ -396,7 +308,6 @@ async function checkSystemStatus() {
                     </div>
                 </div>
                 
-                <!-- 주문관리 -->
                 <div class="col-lg-3 col-md-6">
                     <div class="card feature-card h-100 text-center p-4">
                         <div class="card-body">
@@ -416,7 +327,6 @@ async function checkSystemStatus() {
                     </div>
                 </div>
                 
-                <!-- 인사관리 -->
                 <div class="col-lg-3 col-md-6">
                     <div class="card feature-card h-100 text-center p-4">
                         <div class="card-body">
@@ -436,7 +346,6 @@ async function checkSystemStatus() {
                     </div>
                 </div>
                 
-                <!-- 대시보드 -->
                 <div class="col-lg-3 col-md-6">
                     <div class="card feature-card h-100 text-center p-4">
                         <div class="card-body">
@@ -518,9 +427,12 @@ async function checkSystemStatus() {
                     </p>
                     
                     <c:choose>
-                        <c:when test="${not empty sessionScope.username}">
+                        <c:when test="${isLoggedIn}">
                             <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-light btn-lg me-3">
                                 <i class="fas fa-tachometer-alt me-2"></i>대시보드로 이동
+                            </a>
+                            <a href="${pageContext.request.contextPath}/login?action=logout" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-sign-out-alt me-2"></i>로그아웃
                             </a>
                         </c:when>
                         <c:otherwise>
@@ -570,6 +482,9 @@ async function checkSystemStatus() {
                         Powered by OpenJDK 21 + Tomcat 10.1 + Jakarta EE 9<br>
                         &copy; 2025 MediFlow Project. All rights reserved.
                     </small>
+                    <div>
+                        <small class="footer-time text-muted"></small>
+                    </div>
                 </div>
             </div>
         </div>
@@ -583,38 +498,55 @@ async function checkSystemStatus() {
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     
     <script>
+        // 시스템 상태 체크
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('${pageContext.request.contextPath}/system/status');
+                const data = await response.json();
+                const statusElement = document.querySelector('#system-status');
+                if (statusElement) {
+                    if (data.status === 'OK') {
+                        statusElement.innerHTML = `
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            시스템 정상 운영중
+                        `;
+                    } else {
+                        statusElement.innerHTML = `
+                            <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                            시스템 점검중
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.log('시스템 상태 확인 실패:', error);
+            }
+        }
+
         // AOS 초기화
-        AOS.init({
-            duration: 1000,
-            once: true
-        });
-        
+        AOS.init({ duration: 1000, once: true });
+
         // 부드러운 스크롤
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         });
-        
+
         // 동적 통계 애니메이션
         function animateNumbers() {
             const numbers = document.querySelectorAll('.stat-number');
             numbers.forEach(num => {
-                const finalNumber = num.textContent;
+                const finalText = num.textContent;
+                const finalDigits = parseInt(finalText.replace(/[^0-9]/g, ''), 10);
+                if (isNaN(finalDigits)) return; // %, + 등 텍스트가 섞인 카드 방지
                 let currentNumber = 0;
-                const increment = Math.ceil(parseInt(finalNumber) / 50);
-                
+                const increment = Math.ceil(finalDigits / 50);
                 const timer = setInterval(() => {
                     currentNumber += increment;
-                    if (currentNumber >= parseInt(finalNumber)) {
-                        num.textContent = finalNumber;
+                    if (currentNumber >= finalDigits) {
+                        num.textContent = finalText; // 원래 표기 복원(+, % 포함)
                         clearInterval(timer);
                     } else {
                         num.textContent = currentNumber.toLocaleString();
@@ -622,7 +554,7 @@ async function checkSystemStatus() {
                 }, 50);
             });
         }
-        
+
         // Intersection Observer로 통계 애니메이션 트리거
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -632,28 +564,24 @@ async function checkSystemStatus() {
                 }
             });
         });
-        
         const statsSection = document.querySelector('.stats-section');
-        if (statsSection) {
-            observer.observe(statsSection);
-        }
-        
+        if (statsSection) observer.observe(statsSection);
+
         // 실시간 시계 (footer)
         function updateTime() {
             const now = new Date();
             const timeString = now.toLocaleTimeString('ko-KR');
             const footerTime = document.querySelector('.footer-time');
-            if (footerTime) {
-                footerTime.textContent = timeString;
-            }
+            if (footerTime) footerTime.textContent = timeString;
         }
-        
         setInterval(updateTime, 1000);
-        
-        // 페이지 로드 완료 후 실행
+
+        // 페이지 로드시
         document.addEventListener('DOMContentLoaded', function() {
             console.log('🚀 MediFlow 시스템이 로드되었습니다!');
             console.log('📊 시스템 정보: OpenJDK 21 + Tomcat 10.1 + Jakarta EE 9');
+            checkSystemStatus();
+            setInterval(checkSystemStatus, 30000);
         });
     </script>
 </body>
