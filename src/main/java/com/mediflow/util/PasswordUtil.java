@@ -146,8 +146,13 @@ public final class PasswordUtil {
     private static boolean looksLikeSaltedBase64(String s) {
         try {
             byte[] dec = Base64.getDecoder().decode(s);
-            return dec.length >= SALT_LENGTH + 32; // salt 16 + sha-256 32
+            System.out.println("[PasswordUtil] Base64 디코딩 결과 길이: " + dec.length);
+            System.out.println("[PasswordUtil] SALT_LENGTH + 32 = " + (SALT_LENGTH + 32));
+            boolean result = dec.length >= SALT_LENGTH + 32; // salt 16 + sha-256 32
+            System.out.println("[PasswordUtil] Salt+SHA-256 패턴 여부: " + result);
+            return result;
         } catch (IllegalArgumentException e) {
+            System.out.println("[PasswordUtil] Base64 디코딩 실패: " + e.getMessage());
             return false;
         }
     }

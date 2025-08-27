@@ -11,10 +11,17 @@ import com.mediflow.util.DBUtil;
 public abstract class BaseDAO {
     
     /**
+     * 데이터베이스 연결 가져오기
+     */
+    protected Connection getConnection() throws SQLException {
+        return DBUtil.getConnection();
+    }
+    
+    /**
      * SELECT 쿼리 - 여러 행 조회 (OpenJDK 21 최적화)
      */
     protected final List<Map<String, Object>> selectList(String sql, Object... params) {
-        try (Connection conn = DBUtil.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             // 파라미터 설정
@@ -64,7 +71,7 @@ public abstract class BaseDAO {
      * INSERT, UPDATE, DELETE 쿼리
      */
     protected final int executeUpdate(String sql, Object... params) {
-        try (Connection conn = DBUtil.getConnection();
+        try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             for (int i = 0; i < params.length; i++) {

@@ -10,124 +10,97 @@
     </div> <!-- container-fluid 종료 -->
     
     <!-- Footer -->
-    <footer class="bg-light border-top mt-5">
-        <div class="container-fluid py-4">
-            <div class="row align-items-center">
-                <!-- 왼쪽: 브랜드 정보 -->
-                <div class="col-md-6">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-heartbeat text-primary me-2" style="font-size: 1.5rem;"></i>
-                        <div>
-                            <h6 class="mb-0 fw-bold">MediFlow</h6>
-                            <small class="text-muted">의료 업무 흐름 관리 시스템</small>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 오른쪽: 시스템 정보 및 링크 -->
-                <div class="col-md-6 text-md-end">
-                    <div class="mb-2">
-                        <small class="text-muted me-3">
-                            <i class="fas fa-users me-1"></i>
-                            현재 접속: <span class="text-primary">${sessionScope.username}님</span>
-                        </small>
-                        <small class="text-muted">
-                            <i class="fas fa-shield-alt me-1"></i>
-                            권한: <span class="badge badge-${sessionScope.userRole == 'ADMIN' ? 'danger' : sessionScope.userRole == 'MANAGER' ? 'warning' : 'info'}">${sessionScope.userRole}</span>
-                        </small>
-                    </div>
-                    <div>
-                        <small class="text-muted">
-                            <i class="fas fa-code me-1"></i>
-                            OpenJDK 21 + Tomcat 10.1 + Jakarta EE 9
-                        </small>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- 구분선 -->
-            <hr class="my-3">
-            
-            <!-- 하단 정보 -->
+    <footer class="modern-footer mt-5">
+        <div class="container-fluid py-5">
             <div class="row">
-                <div class="col-md-8">
-                    <div class="row">
-                        <!-- 주요 메뉴 링크 -->
-                        <div class="col-md-3">
-                            <h6 class="fw-bold text-dark mb-2">물품관리</h6>
-                            <ul class="list-unstyled small">
-                                <li><a href="${pageContext.request.contextPath}/item?action=list" class="text-decoration-none text-muted">물품목록</a></li>
-                                <li><a href="${pageContext.request.contextPath}/inventory?action=list" class="text-decoration-none text-muted">재고현황</a></li>
-                            </ul>
+                <!-- 브랜드 정보 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-brand">
+                        <div class="brand-logo mb-3">
+                            <i class="fas fa-heartbeat"></i>
+                            <span class="brand-text">MediFlow</span>
                         </div>
-                        
-                        <div class="col-md-3">
-                            <h6 class="fw-bold text-dark mb-2">주문관리</h6>
-                            <ul class="list-unstyled small">
-                                <li><a href="${pageContext.request.contextPath}/order?action=list" class="text-decoration-none text-muted">주문현황</a></li>
-                                <li><a href="${pageContext.request.contextPath}/order?action=form" class="text-decoration-none text-muted">신규주문</a></li>
-                            </ul>
-                        </div>
-                        
-                        <c:if test="${sessionScope.userRole == 'ADMIN' || sessionScope.userRole == 'MANAGER'}">
-                        <div class="col-md-3">
-                            <h6 class="fw-bold text-dark mb-2">인사관리</h6>
-                            <ul class="list-unstyled small">
-                                <li><a href="${pageContext.request.contextPath}/employee?action=list" class="text-decoration-none text-muted">직원관리</a></li>
-                                <li><a href="${pageContext.request.contextPath}/payroll?action=list" class="text-decoration-none text-muted">급여관리</a></li>
-                            </ul>
-                        </div>
-                        </c:if>
-                        
-                        <div class="col-md-3">
-                            <h6 class="fw-bold text-dark mb-2">시스템</h6>
-                            <ul class="list-unstyled small">
-                                <li><a href="${pageContext.request.contextPath}/dashboard" class="text-decoration-none text-muted">대시보드</a></li>
-                                <li><a href="javascript:void(0)" onclick="showSystemInfo()" class="text-decoration-none text-muted">시스템 정보</a></li>
-                            </ul>
+                        <p class="brand-description">
+                            의료 업무 흐름을 효율적으로 관리하는 현대적인 시스템입니다. 
+                            직원들의 업무 효율성을 높이고 환자 서비스 품질을 향상시킵니다.
+                        </p>
+                        <div class="social-links">
+                            <a href="#" class="social-link" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
                         </div>
                     </div>
                 </div>
                 
-                <!-- 오른쪽: 빠른 통계 -->
-                <div class="col-md-4">
-                    <div class="card bg-light border-0">
-                        <div class="card-body p-3">
-                            <h6 class="card-title mb-2">
-                                <i class="fas fa-chart-bar me-2"></i>오늘의 현황
-                            </h6>
-                            <div class="row text-center">
-                                <div class="col-4">
-                                    <div class="fw-bold text-primary">--</div>
-                                    <small class="text-muted">신규주문</small>
-                                </div>
-                                <div class="col-4">
-                                    <div class="fw-bold text-success">--</div>
-                                    <small class="text-muted">처리완료</small>
-                                </div>
-                                <div class="col-4">
-                                    <div class="fw-bold text-warning">--</div>
-                                    <small class="text-muted">대기중</small>
-                                </div>
+                <!-- 빠른 링크 -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-section">
+                        <h6 class="footer-title">빠른 링크</h6>
+                        <ul class="footer-links">
+                            <li><a href="${pageContext.request.contextPath}/dashboard">대시보드</a></li>
+                            <li><a href="${pageContext.request.contextPath}/inventory">재고관리</a></li>
+                            <li><a href="${pageContext.request.contextPath}/order">주문관리</a></li>
+                            <li><a href="${pageContext.request.contextPath}/employee">직원관리</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 지원 -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-section">
+                        <h6 class="footer-title">지원</h6>
+                        <ul class="footer-links">
+                            <li><a href="#">도움말</a></li>
+                            <li><a href="#">문의하기</a></li>
+                            <li><a href="#">FAQ</a></li>
+                            <li><a href="#">개발자 가이드</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 시스템 정보 -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-section">
+                        <h6 class="footer-title">시스템 정보</h6>
+                        <div class="system-info">
+                            <div class="info-item">
+                                <i class="fas fa-code"></i>
+                                <span>OpenJDK 21 + Tomcat 10.1 + Jakarta EE 10</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-database"></i>
+                                <span>Oracle Database</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-users"></i>
+                                <span>현재 접속: <strong>${sessionScope.username}님</strong></span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>권한: <strong class="role-badge">${sessionScope.userRole}</strong></span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             
-            <!-- 최하단: 저작권 및 추가 정보 -->
-            <div class="row mt-3 pt-3 border-top">
+            <!-- 구분선 -->
+            <div class="footer-divider"></div>
+            
+            <!-- 하단 정보 -->
+            <div class="row align-items-center">
                 <div class="col-md-6">
-                    <small class="text-muted">
+                    <p class="copyright mb-0">
                         &copy; 2025 MediFlow Project. All rights reserved.
-                    </small>
+                    </p>
                 </div>
                 <div class="col-md-6 text-md-end">
-                    <small class="text-muted">
-                        <span id="currentTime"></span> | 
-                        <a href="javascript:void(0)" onclick="checkSystemStatus()" class="text-decoration-none">시스템 상태</a> |
-                        <a href="${pageContext.request.contextPath}/login?action=logout" class="text-decoration-none text-danger">로그아웃</a>
-                    </small>
+                    <div class="footer-bottom-links">
+                        <span id="currentTime" class="me-3"></span>
+                        <a href="javascript:void(0)" onclick="checkSystemStatus()">시스템 상태</a>
+                        <a href="${pageContext.request.contextPath}/login?action=logout" class="logout-link">로그아웃</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -195,6 +168,231 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- 공통 JavaScript -->
     <script src="${pageContext.request.contextPath}/js/common.js"></script>
+    
+    <style>
+        /* 현대적인 푸터 스타일 */
+        .modern-footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modern-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+        }
+        
+        .footer-brand {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            font-size: 2rem;
+            color: #3498db;
+        }
+        
+        .brand-logo i {
+            margin-right: 0.8rem;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .brand-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .brand-description {
+            color: #bdc3c7;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-title {
+            color: #ecf0f1;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        
+        .footer-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: #3498db;
+            border-radius: 1px;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            padding: 0.2rem 0;
+        }
+        
+        .footer-links a:hover {
+            color: #3498db;
+            transform: translateX(5px);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3498db;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-link:hover {
+            background: #3498db;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .system-info {
+            margin-top: 1rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            color: #bdc3c7;
+        }
+        
+        .info-item i {
+            color: #3498db;
+            margin-right: 0.8rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .role-badge {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #ffffff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .footer-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #34495e, transparent);
+            margin: 2rem 0;
+        }
+        
+        .copyright {
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+        
+        .footer-bottom-links {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        
+        .footer-bottom-links a {
+            color: #95a5a6;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-bottom-links a:hover {
+            color: #3498db;
+        }
+        
+        .logout-link {
+            color: #e74c3c !important;
+            font-weight: 600;
+        }
+        
+        .logout-link:hover {
+            color: #c0392b !important;
+        }
+        
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .footer-bottom-links {
+                justify-content: center;
+                margin-top: 1rem;
+            }
+            
+            .social-links {
+                justify-content: center;
+            }
+            
+            .info-item {
+                justify-content: center;
+            }
+        }
+        
+        /* 애니메이션 효과 */
+        .footer-section {
+            animation: fadeInUp 0.8s ease forwards;
+            opacity: 0;
+        }
+        
+        .footer-section:nth-child(1) { animation-delay: 0.1s; }
+        .footer-section:nth-child(2) { animation-delay: 0.2s; }
+        .footer-section:nth-child(3) { animation-delay: 0.3s; }
+        .footer-section:nth-child(4) { animation-delay: 0.4s; }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
     
     <!-- Footer 전용 JavaScript -->
     <script>

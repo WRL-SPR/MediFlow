@@ -1,18 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <title>회원가입 | MediFlow</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 공용 -->
-  <link rel="stylesheet" href="<c:url value='/css/common.css'/>">
-  <!-- 팀원A 전용 -->
-  <link rel="stylesheet" href="<c:url value='/css/auth.css'/>">
-</head>
-<body class="auth-page">
-<jsp:include page="/jsp/common/header.jsp"/>
+<c:set var="pageTitle" value="회원가입" scope="request"/>
+<jsp:include page="/jsp/common/auth-header.jsp"/>
+
+<!-- 추가 CSS -->
+<link rel="stylesheet" href="<c:url value='/css/auth.css'/>">
 
 <div class="container">
   <div class="auth-wrap">
@@ -124,5 +116,3 @@
 </div>
 
 <jsp:include page="/jsp/common/footer.jsp"/>
-</body>
-</html>

@@ -1,28 +1,93 @@
 package com.mediflow.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.Date;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class Position {
-    private Long positionId;           // 직책 ID (PRIMARY KEY)
-    private String positionName;       // 직책명
-    private String positionCode;       // 직책 코드
-    private String description;        // 직책 설명
-    private Integer level;             // 직급 레벨 (1~10)
-    private BigDecimal baseSalary;     // 기본 급여
-    private String responsibilities;   // 담당 업무
-    private String requirements;       // 자격 요건
-    private String status;             // 상태 (ACTIVE, INACTIVE)
-    private Long departmentId;         // 소속 부서 ID (FOREIGN KEY)
-    private String departmentName;     // 소속 부서명 (조인용)
-    private LocalDateTime createdAt;   // 생성 일시
-    private LocalDateTime updatedAt;   // 수정 일시
-    private Long createdBy;           // 생성자 ID
-    private String createdByName;     // 생성자명 (조인용)
+    private Long positionId;
+    private String positionName;
+    private Integer positionLevel;
+    private BigDecimal baseSalaryMin;
+    private BigDecimal baseSalaryMax;
+    private Integer authorityLevel;
+    private String description;
+    private String isActive;
+    private Date createdDate;
+    private Date updatedDate;
+    private String createdBy;
+    private String updatedBy;
+    
+    // 생성자
+    public Position() {}
+    
+    public Position(String positionName, Integer positionLevel, BigDecimal baseSalaryMin, BigDecimal baseSalaryMax, Integer authorityLevel) {
+        this.positionName = positionName;
+        this.positionLevel = positionLevel;
+        this.baseSalaryMin = baseSalaryMin;
+        this.baseSalaryMax = baseSalaryMax;
+        this.authorityLevel = authorityLevel;
+        this.isActive = "Y";
+        this.createdDate = new Date();
+        this.updatedDate = new Date();
+        this.createdBy = "SYSTEM";
+    }
+    
+    // Getter/Setter 메서드들
+    public Long getPositionId() { return positionId; }
+    public void setPositionId(Long positionId) { this.positionId = positionId; }
+    
+    public String getPositionName() { return positionName; }
+    public void setPositionName(String positionName) { this.positionName = positionName; }
+    
+    public Integer getPositionLevel() { return positionLevel; }
+    public void setPositionLevel(Integer positionLevel) { this.positionLevel = positionLevel; }
+    
+    public BigDecimal getBaseSalaryMin() { return baseSalaryMin; }
+    public void setBaseSalaryMin(BigDecimal baseSalaryMin) { this.baseSalaryMin = baseSalaryMin; }
+    
+    public BigDecimal getBaseSalaryMax() { return baseSalaryMax; }
+    public void setBaseSalaryMax(BigDecimal baseSalaryMax) { this.baseSalaryMax = baseSalaryMax; }
+    
+    public Integer getAuthorityLevel() { return authorityLevel; }
+    public void setAuthorityLevel(Integer authorityLevel) { this.authorityLevel = authorityLevel; }
+    
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    
+    public String getIsActive() { return isActive; }
+    public void setIsActive(String isActive) { this.isActive = isActive; }
+    
+    public Date getCreatedDate() { return createdDate; }
+    public void setCreatedDate(Date createdDate) { this.createdDate = createdDate; }
+    
+    public Date getUpdatedDate() { return updatedDate; }
+    public void setUpdatedDate(Date updatedDate) { this.updatedDate = updatedDate; }
+    
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
+    
+    public String getUpdatedBy() { return updatedBy; }
+    public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
+    
+    // 유틸리티 메서드
+    public boolean isActive() {
+        return "Y".equals(isActive);
+    }
+    
+    public boolean isSenior() {
+        return positionLevel != null && positionLevel >= 5;
+    }
+    
+    public boolean isManager() {
+        return positionLevel != null && positionLevel >= 4;
+    }
+    
+    public boolean isEntryLevel() {
+        return positionLevel != null && positionLevel <= 2;
+    }
+    
+    @Override
+    public String toString() {
+        return "Position{positionId=" + positionId + ", positionName='" + positionName + "', level=" + positionLevel + "}";
+    }
 }

@@ -1,123 +1,286 @@
-/* ---- 팀원A: 로그인/회원가입 고급 UI ---- */
-:root{
-  --mf-primary:#0f3a5d;   /* 기존 네이비 톤 유지 */
-  --mf-primary-dark:#0a2a45;
-  --mf-border:#dde3ea;
-  --mf-bg:#f5f7fa;
-  --mf-text:#1d2a3b;
-  --mf-muted:#6b7785;
-  --mf-success:#27ae60;
-  --mf-danger:#e05757;
-  --radius:16px;
+/* /webapp/css/auth.css */
+
+.auth-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
-.auth-page{
-  background: radial-gradient(1000px 600px at 10% -20%, rgba(15,58,93,.08), transparent) var(--mf-bg);
-  color:var(--mf-text);
+.auth-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 2rem;
 }
 
-.auth-wrap{ padding:28px 0 40px; }
-
-.auth-card{
-  border:1px solid var(--mf-border);
-  border-radius: var(--radius);
-  overflow:hidden;
-  box-shadow: 0 8px 24px rgba(16,30,54,.08);
-  backdrop-filter: saturate(120%);
+.auth-card {
+    max-width: 800px;
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
 }
 
-.auth-card .card-header{
-  background: linear-gradient(180deg, var(--mf-primary) 0%, var(--mf-primary-dark) 100%);
-  color:#fff; padding:18px 24px;
-}
-.auth-head{ margin:0; font-weight:700; letter-spacing:.2px; }
-
-.card-body.max-720{ max-width:720px; margin:0 auto; padding:28px; }
-
-/* ===== 폼 그리드 ===== */
-.form-grid{
-  display:grid;
-  gap:24px 24px;   /* 🔥 세로 간격 늘림 (16px → 24px) */
-  grid-template-columns: 1fr;
-}
-@media (min-width: 768px){
-  .form-grid{ grid-template-columns: 1fr 1fr; }
-}
-.col-span-2{ grid-column: 1 / -1; }
-
-/* ===== 라벨/인풋 ===== */
-.form-group{
-  margin-bottom:12px; /* 🔥 항목 그룹 자체의 여백 추가 */
-}
-.form-group label{
-  display:block; font-weight:600;
-  margin-bottom:10px; /* 🔥 라벨과 입력창 사이 넓힘 */
-}
-.req{ color:#ff6b6b; margin-left:2px; }
-
-.auth-form input,
-.auth-form select{
-  width:100%;
-  height:46px; /* 기존 44px → 약간 키움 */
-  border:1px solid var(--mf-border);
-  border-radius:10px;
-  padding:10px 12px;
-  background:#fff;
-  transition: border-color .15s ease, box-shadow .15s ease, background .2s ease;
-}
-.auth-form input::placeholder{ color:#9aa7b6; }
-
-.auth-form input:focus,
-.auth-form select:focus{
-  outline:none;
-  border-color: var(--mf-primary);
-  box-shadow: 0 0 0 3px rgba(15,58,93,.15);
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
 }
 
-/* 도움말 */
-.help{
-  display:block; margin-top:6px; color:var(--mf-muted); font-size:.85rem;
+.auth-head {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
 }
 
-/* ===== 버튼 ===== */
-.form-actions{
-  display:flex; gap:12px; margin-top:24px; /* 🔥 버튼 영역 위쪽 간격 확대 */
-}
-.btn{
-  display:inline-flex; align-items:center; justify-content:center;
-  padding:10px 18px; height:44px; border-radius:10px; font-weight:600;
-  border:1px solid transparent; cursor:pointer; text-decoration:none;
-  transition: transform .05s ease, box-shadow .15s ease, background .15s ease;
-}
-.btn:active{ transform: translateY(1px); }
-
-.btn-primary{
-  background: var(--mf-primary); color:#fff; border-color: var(--mf-primary);
-  box-shadow: 0 6px 14px rgba(15,58,93,.18);
-}
-.btn-primary:hover{ background: var(--mf-primary-dark); }
-
-.btn-outline{
-  background:#fff; color:var(--mf-primary); border-color: var(--mf-primary);
-}
-.btn-outline:hover{ background: rgba(15,58,93,.06); }
-
-/* ===== 알럿 ===== */
-.alert{
-  border-radius:10px; padding:12px 14px; margin-bottom:16px;
-  border:1px solid;
-}
-.alert-success{
-  border-color:#bfe8d0; background:#f3fbf6; color:var(--mf-success);
-}
-.alert-error{
-  border-color:#f3c2c2; background:#fff4f4; color:var(--mf-danger);
+.card-body {
+    padding: 2rem;
 }
 
-/* ===== 섹션 타이틀 ===== */
-.section-title{
-  margin:28px 0 18px;  /* 🔥 위아래 여백 넉넉하게 */
-  font-size:1.1rem;
-  font-weight:700;
-  color:var(--mf-primary);
+.max-480 {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.max-720 {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.center {
+    text-align: center;
+}
+
+/* 폼 스타일 */
+.auth-form {
+    width: 100%;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 2rem 0 1rem 0;
+    color: #333;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 0.5rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.col-span-2 {
+    grid-column: span 2;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.req {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group select {
+    padding: 0.75rem;
+    border: 2px solid #e1e8ed;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group input:invalid {
+    border-color: #e74c3c;
+}
+
+.help {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+/* 버튼 */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: center;
+}
+
+.btn {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    min-width: 120px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #667eea;
+    border: 2px solid #667eea;
+}
+
+.btn-outline:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* 알럿 */
+.alert {
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+/* 도움말 링크 */
+.auth-help {
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 3px;
+}
+
+.badge-gray {
+    background: #6c757d;
+    color: white;
+}
+
+.sep {
+    color: #ccc;
+    margin: 0 0.5rem;
+}
+
+.mt-1 { margin-top: 0.25rem; }
+.mt-3 { margin-top: 1rem; }
+
+/* 반응형 */
+@media (max-width: 768px) {
+    .auth-wrap {
+        padding: 1rem;
+        min-height: 90vh;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .col-span-2 {
+        grid-column: span 1;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-head {
+        font-size: 1.4rem;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+    }
+}
+
+/* 로딩 상태 */
+.btn:disabled::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 8px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
