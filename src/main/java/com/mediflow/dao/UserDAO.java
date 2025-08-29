@@ -474,6 +474,33 @@ public class UserDAO {
     }
     
     /**
+     * 사용자 역할 변경 (ADMIN/MANAGER/STAFF 만 허용)
+     */
+    public boolean updateUserRole(String username, String role) {
+        if (isEmptyString(username) || isEmptyString(role)) {
+            return false;
+        }
+        String upper = role.trim().toUpperCase();
+        if (!("ADMIN".equals(upper) || "MANAGER".equals(upper) || "STAFF".equals(upper))) {
+            System.err.println("[UserDAO] 잘못된 역할: " + role);
+            return false;
+        }
+        String sql = "UPDATE users SET role = ? WHERE username = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, upper);
+            pstmt.setString(2, username.trim());
+            int updated = pstmt.executeUpdate();
+            boolean ok = updated > 0;
+            System.out.println("[UserDAO] 사용자 역할 변경: " + username + " → " + upper + " (" + (ok ? "성공" : "실패") + ")");
+            return ok;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO] 사용자 역할 변경 실패: " + e.getMessage());
+            return false;
+        }
+    }
+    
+    /**
      * 사용자 검색 (관리자용)
      */
     public List<User> searchUsers(String searchTerm, String department, String role) {

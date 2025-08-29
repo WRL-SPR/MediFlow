@@ -178,7 +178,7 @@
         }
     </style>
 </head>
-<body>
+<body data-context-path="${pageContext.request.contextPath}" data-warning-min="1"><%-- 테스트용 단축: 1분 --%>
     <!-- 네비게이션 바 -->
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
@@ -247,6 +247,9 @@
                                 <i class="fas fa-shield-alt permission-icon"></i>
                                 권한: <span class="user-role">${sessionScope.role}</span>
                             </div>
+                            <div class="session-remaining">
+                                <small class="text-light opacity-75" id="sessionRemaining" aria-live="polite"></small>
+                            </div>
                         </div>
                         
                         <!-- 사용자 드롭다운 메뉴 -->
@@ -281,6 +284,12 @@
         </div>
     </nav>
     
+    <!-- 🔸추가 B: 로그인 상태에서만 세션 연장 모달/스크립트 로드 -->
+    <c:if test="${not empty sessionScope.userId}">
+        <jsp:include page="/jsp/common/session-extend-modal.jsp"/>
+        <script defer src="${pageContext.request.contextPath}/js/auth-session.js"></script>
+    </c:if>
+
     <!-- 메인 콘텐츠 시작 -->
     <main class="main-content">
         
