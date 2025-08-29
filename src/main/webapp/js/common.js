@@ -246,7 +246,7 @@ function isValidPhone(phone) {
  * 사번 형식 검증
  */
 function isValidEmpNo(empNo) {
-    const empNoPattern = /^EMP\d{3,6}$/;
+    const empNoPattern = /^EMP\d{4}$/;
     return empNoPattern.test(empNo);
 }
 

@@ -1,8 +1,14 @@
 package com.mediflow.model;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import java.math.BigDecimal;
 import java.util.Date;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Position {
     private Long positionId;
     private String positionName;
@@ -17,71 +23,32 @@ public class Position {
     private String createdBy;
     private String updatedBy;
     
-    // 생성자
-    public Position() {}
+    // 비즈니스 로직 메서드들 (Lombok이 생성하지 않으므로 유지)
     
-    public Position(String positionName, Integer positionLevel, BigDecimal baseSalaryMin, BigDecimal baseSalaryMax, Integer authorityLevel) {
-        this.positionName = positionName;
-        this.positionLevel = positionLevel;
-        this.baseSalaryMin = baseSalaryMin;
-        this.baseSalaryMax = baseSalaryMax;
-        this.authorityLevel = authorityLevel;
-        this.isActive = "Y";
-        this.createdDate = new Date();
-        this.updatedDate = new Date();
-        this.createdBy = "SYSTEM";
-    }
-    
-    // Getter/Setter 메서드들
-    public Long getPositionId() { return positionId; }
-    public void setPositionId(Long positionId) { this.positionId = positionId; }
-    
-    public String getPositionName() { return positionName; }
-    public void setPositionName(String positionName) { this.positionName = positionName; }
-    
-    public Integer getPositionLevel() { return positionLevel; }
-    public void setPositionLevel(Integer positionLevel) { this.positionLevel = positionLevel; }
-    
-    public BigDecimal getBaseSalaryMin() { return baseSalaryMin; }
-    public void setBaseSalaryMin(BigDecimal baseSalaryMin) { this.baseSalaryMin = baseSalaryMin; }
-    
-    public BigDecimal getBaseSalaryMax() { return baseSalaryMax; }
-    public void setBaseSalaryMax(BigDecimal baseSalaryMax) { this.baseSalaryMax = baseSalaryMax; }
-    
-    public Integer getAuthorityLevel() { return authorityLevel; }
-    public void setAuthorityLevel(Integer authorityLevel) { this.authorityLevel = authorityLevel; }
-    
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    
-    public String getIsActive() { return isActive; }
-    public void setIsActive(String isActive) { this.isActive = isActive; }
-    
-    public Date getCreatedDate() { return createdDate; }
-    public void setCreatedDate(Date createdDate) { this.createdDate = createdDate; }
-    
-    public Date getUpdatedDate() { return updatedDate; }
-    public void setUpdatedDate(Date updatedDate) { this.updatedDate = updatedDate; }
-    
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
-    
-    public String getUpdatedBy() { return updatedBy; }
-    public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
-    
-    // 유틸리티 메서드
+    /**
+     * 활성 상태 확인
+     */
     public boolean isActive() {
         return "Y".equals(isActive);
     }
     
+    /**
+     * 시니어 레벨 확인 (레벨 5 이상)
+     */
     public boolean isSenior() {
         return positionLevel != null && positionLevel >= 5;
     }
     
+    /**
+     * 매니저 레벨 확인 (레벨 4 이상)
+     */
     public boolean isManager() {
         return positionLevel != null && positionLevel >= 4;
     }
     
+    /**
+     * 초급 레벨 확인 (레벨 2 이하)
+     */
     public boolean isEntryLevel() {
         return positionLevel != null && positionLevel <= 2;
     }

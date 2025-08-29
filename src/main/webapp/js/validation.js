@@ -35,7 +35,7 @@ const MediFlowValidation = {
         return checkDigit === parseInt(cleanNumber.charAt(9));
     },
     
-    // 직원번호 검증
+    // 직원번호 검증 (4자리 통일)
     validateEmployeeNumber: function(empNumber) {
         const empRegex = /^EMP\d{4}$/;
         return empRegex.test(empNumber);

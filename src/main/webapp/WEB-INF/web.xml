@@ -112,8 +112,52 @@
         <servlet-name>EmployeeServlet</servlet-name>
         <url-pattern>/employee</url-pattern>
         <url-pattern>/employee/*</url-pattern>
-        <url-pattern>/hr</url-pattern>
-        <url-pattern>/hr/*</url-pattern>
+        <url-pattern>/employees</url-pattern>
+        <url-pattern>/employees/*</url-pattern>
+        <url-pattern>/hr/employee</url-pattern>
+        <url-pattern>/hr/employee/*</url-pattern>
+        <url-pattern>/hr/employees</url-pattern>
+        <url-pattern>/hr/employees/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>EmployeeManagementServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.hr.EmployeeManagementServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>EmployeeManagementServlet</servlet-name>
+        <url-pattern>/hr/employee-management</url-pattern>
+        <url-pattern>/hr/employee-management/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>PayrollServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.hr.PayrollServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PayrollServlet</servlet-name>
+        <url-pattern>/hr/payroll</url-pattern>
+        <url-pattern>/hr/payroll/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>DepartmentServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.hr.DepartmentServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DepartmentServlet</servlet-name>
+        <url-pattern>/hr/department</url-pattern>
+        <url-pattern>/hr/department/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>PositionServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.hr.PositionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PositionServlet</servlet-name>
+        <url-pattern>/hr/position</url-pattern>
+        <url-pattern>/hr/position/*</url-pattern>
     </servlet-mapping>
     
     <servlet>

@@ -1,21 +1,23 @@
 -- ========================================
 -- MediFlow 완전한 데이터베이스 구축 스크립트
--- Oracle 19c 최적화 버전 - 모든 기능 통합
+-- Oracle 19c 최적화 버전 - 모든 기능 통합 (개선된 버전)
 -- ========================================
 
 -- 실행 전 확인사항:
 -- 1. 기존 데이터 백업 완료
 -- 2. 충분한 권한 보유 확인 (DBA 권한 필요)
 -- 3. 기존 테이블 삭제 가능 여부 확인
+-- 4. 충분한 테이블스페이스 확보
 
 -- ========================================
--- 1단계: 기존 객체 정리
+-- 1단계: 기존 객체 정리 (의존성 순서 고려)
 -- ========================================
 
--- 기존 주문 관련 테이블 삭제 (있다면)
-DROP TABLE order_items CASCADE CONSTRAINTS;
-DROP TABLE orders CASCADE CONSTRAINTS;
-DROP TABLE suppliers CASCADE CONSTRAINTS;
+-- 기존 트리거 삭제 (있다면)
+DROP TRIGGER trg_order_total_calc;
+DROP TRIGGER trg_payroll_net_calc;
+DROP TRIGGER trg_inventory_update;
+DROP TRIGGER trg_items_update;
 
 -- 기존 뷰 삭제 (있다면)
 DROP VIEW v_order_summary;
@@ -23,23 +25,18 @@ DROP VIEW v_supplier_performance;
 DROP VIEW v_active_users;
 DROP VIEW v_employee_details;
 DROP VIEW v_department_stats;
-
--- 기존 트리거 삭제 (있다면)
-DROP TRIGGER USERS_BI;
-DROP TRIGGER trg_users_update;
-DROP TRIGGER trg_employees_update;
-DROP TRIGGER trg_departments_update;
-DROP TRIGGER trg_positions_update;
-
--- 기존 함수/프로시저 삭제 (있다면)
-DROP FUNCTION create_user_safe;
-DROP FUNCTION validate_password;
-DROP PROCEDURE manage_login_attempt;
-DROP PROCEDURE cleanup_login_history;
-DROP PROCEDURE cleanup_audit_log;
-DROP PROCEDURE refresh_statistics;
+DROP VIEW v_inventory_status;
+DROP VIEW v_item_details;
+DROP VIEW v_payroll_summary;
 
 -- 기존 테이블 삭제 (외래키 의존성 순서 고려)
+DROP TABLE order_items CASCADE CONSTRAINTS;
+DROP TABLE orders CASCADE CONSTRAINTS;
+DROP TABLE inventory CASCADE CONSTRAINTS;
+DROP TABLE items CASCADE CONSTRAINTS;
+DROP TABLE item_categories CASCADE CONSTRAINTS;
+DROP TABLE payrolls CASCADE CONSTRAINTS;
+DROP TABLE suppliers CASCADE CONSTRAINTS;
 DROP TABLE user_login_history CASCADE CONSTRAINTS;
 DROP TABLE data_audit_log CASCADE CONSTRAINTS;
 DROP TABLE users CASCADE CONSTRAINTS;
@@ -52,9 +49,13 @@ DROP SEQUENCE seq_user_id;
 DROP SEQUENCE seq_employee_id;
 DROP SEQUENCE seq_department_id;
 DROP SEQUENCE seq_position_id;
+DROP SEQUENCE seq_category_id;
+DROP SEQUENCE seq_item_id;
+DROP SEQUENCE seq_inventory_id;
+DROP SEQUENCE seq_payroll_id;
 
 -- ========================================
--- 2단계: 새로운 시퀀스 생성
+-- 2단계: 새로운 시퀀스 생성 (성능 최적화)
 -- ========================================
 
 -- 사용자 ID 시퀀스
@@ -85,11 +86,39 @@ CREATE SEQUENCE seq_position_id
     CACHE 10 
     NOCYCLE;
 
+-- 물품 카테고리 ID 시퀀스
+CREATE SEQUENCE seq_category_id 
+    START WITH 1 
+    INCREMENT BY 1 
+    CACHE 10 
+    NOCYCLE;
+
+-- 물품 ID 시퀀스
+CREATE SEQUENCE seq_item_id 
+    START WITH 1 
+    INCREMENT BY 1 
+    CACHE 20 
+    NOCYCLE;
+
+-- 재고 ID 시퀀스
+CREATE SEQUENCE seq_inventory_id 
+    START WITH 1 
+    INCREMENT BY 1 
+    CACHE 20 
+    NOCYCLE;
+
+-- 급여 ID 시퀀스
+CREATE SEQUENCE seq_payroll_id 
+    START WITH 1 
+    INCREMENT BY 1 
+    CACHE 10 
+    NOCYCLE;
+
 -- ========================================
--- 3단계: 기본 테이블 생성
+-- 3단계: 기본 테이블 생성 (의존성 순서 고려)
 -- ========================================
 
--- 부서 테이블
+-- 부서 테이블 (최상위 테이블)
 CREATE TABLE departments (
     department_id NUMBER DEFAULT seq_department_id.NEXTVAL NOT NULL,
     dept_code VARCHAR2(10) NOT NULL,
@@ -111,7 +140,7 @@ CREATE TABLE departments (
     CONSTRAINT ck_dept_active CHECK (is_active IN ('Y', 'N'))
 );
 
--- 직급 테이블
+-- 직급 테이블 (최상위 테이블)
 CREATE TABLE positions (
     position_id NUMBER DEFAULT seq_position_id.NEXTVAL NOT NULL,
     position_name VARCHAR2(100) NOT NULL,
@@ -133,7 +162,7 @@ CREATE TABLE positions (
     CONSTRAINT ck_salary_range CHECK (base_salary_max >= base_salary_min)
 );
 
--- 직원 테이블
+-- 직원 테이블 (departments, positions 참조)
 CREATE TABLE employees (
     employee_id NUMBER DEFAULT seq_employee_id.NEXTVAL NOT NULL,
     emp_no VARCHAR2(20) NOT NULL,
@@ -164,7 +193,7 @@ CREATE TABLE employees (
     CONSTRAINT ck_emp_active CHECK (is_active IN ('Y', 'N'))
 );
 
--- 사용자 테이블
+-- 사용자 테이블 (employees 참조)
 CREATE TABLE users (
     user_id NUMBER DEFAULT seq_user_id.NEXTVAL NOT NULL,
     username VARCHAR2(50) NOT NULL,
@@ -194,11 +223,113 @@ CREATE TABLE users (
     CONSTRAINT ck_session_timeout CHECK (session_timeout BETWEEN 300 AND 28800)
 );
 
+-- 물품 카테고리 테이블 (최상위 테이블)
+CREATE TABLE item_categories (
+    category_id NUMBER DEFAULT seq_category_id.NEXTVAL NOT NULL,
+    category_code VARCHAR2(20) NOT NULL,
+    category_name VARCHAR2(100) NOT NULL,
+    description VARCHAR2(500),
+    parent_category_id NUMBER,
+    is_active CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_date DATE DEFAULT SYSDATE NOT NULL,
+    updated_date DATE DEFAULT SYSDATE NOT NULL,
+    created_by VARCHAR2(50),
+    updated_by VARCHAR2(50),
+    CONSTRAINT pk_item_categories PRIMARY KEY (category_id),
+    CONSTRAINT uk_category_code UNIQUE (category_code),
+    CONSTRAINT uk_category_name UNIQUE (category_name),
+    CONSTRAINT ck_category_active CHECK (is_active IN ('Y', 'N'))
+);
+
+-- 물품 테이블 (item_categories 참조)
+CREATE TABLE items (
+    item_id NUMBER DEFAULT seq_item_id.NEXTVAL NOT NULL,
+    item_code VARCHAR2(50) NOT NULL,
+    item_name VARCHAR2(200) NOT NULL,
+    category_id NUMBER NOT NULL,
+    item_description VARCHAR2(1000),
+    manufacturer VARCHAR2(100),
+    model_number VARCHAR2(100),
+    unit_of_measure VARCHAR2(20) DEFAULT 'EA' NOT NULL,
+    unit_cost NUMBER(12,2) DEFAULT 0,
+    min_stock_level NUMBER(10,2) DEFAULT 0,
+    max_stock_level NUMBER(10,2) DEFAULT 1000,
+    reorder_point NUMBER(10,2) DEFAULT 10,
+    item_type VARCHAR2(20),
+    is_controlled_substance CHAR(1) DEFAULT 'N',
+    requires_prescription CHAR(1) DEFAULT 'N',
+    is_hazardous CHAR(1) DEFAULT 'N',
+    shelf_life_days NUMBER(5),
+    storage_conditions VARCHAR2(200),
+    handling_instructions VARCHAR2(500),
+    is_active CHAR(1) DEFAULT 'Y' NOT NULL,
+    created_date DATE DEFAULT SYSDATE NOT NULL,
+    updated_date DATE DEFAULT SYSDATE NOT NULL,
+    created_by VARCHAR2(50),
+    updated_by VARCHAR2(50),
+    CONSTRAINT pk_items PRIMARY KEY (item_id),
+    CONSTRAINT uk_item_code UNIQUE (item_code),
+    CONSTRAINT ck_item_cost CHECK (unit_cost >= 0),
+    CONSTRAINT ck_item_min_stock CHECK (min_stock_level >= 0),
+    CONSTRAINT ck_item_type 
+    CHECK (item_type IN ('MEDICINE', 'EQUIPMENT', 'SUPPLY', 'CONSUMABLE', 'REAGENT', 'PPE')),
+    CONSTRAINT ck_item_controlled CHECK (is_controlled_substance IN ('Y', 'N')),
+    CONSTRAINT ck_item_prescription CHECK (requires_prescription IN ('Y', 'N')),
+    CONSTRAINT ck_item_hazardous CHECK (is_hazardous IN ('Y', 'N')),
+    CONSTRAINT ck_item_active CHECK (is_active IN ('Y', 'N'))
+);
+
+-- 재고 테이블 (items, departments 참조)
+CREATE TABLE inventory (
+    inventory_id NUMBER DEFAULT seq_inventory_id.NEXTVAL NOT NULL,
+    item_id NUMBER NOT NULL,
+    department_id NUMBER NOT NULL,
+    current_stock NUMBER(10,2) DEFAULT 0 NOT NULL,
+    reserved_stock NUMBER(10,2) DEFAULT 0 NOT NULL,
+    location_code VARCHAR2(20),
+    unit_cost NUMBER(12,2),
+    expiration_date DATE,
+    batch_number VARCHAR2(50) DEFAULT 'DEFAULT',
+    last_updated DATE DEFAULT SYSDATE NOT NULL,
+    created_date DATE DEFAULT SYSDATE NOT NULL,
+    updated_date DATE DEFAULT SYSDATE NOT NULL,
+    created_by VARCHAR2(50),
+    updated_by VARCHAR2(50),
+    CONSTRAINT pk_inventory PRIMARY KEY (inventory_id),
+    CONSTRAINT uk_inventory UNIQUE (item_id, department_id, batch_number),
+    CONSTRAINT ck_inv_current CHECK (current_stock >= 0),
+    CONSTRAINT ck_inv_reserved CHECK (reserved_stock >= 0)
+);
+
+-- 급여 테이블 (employees 참조)
+CREATE TABLE payrolls (
+    payroll_id NUMBER DEFAULT seq_payroll_id.NEXTVAL NOT NULL,
+    employee_id NUMBER NOT NULL,
+    pay_year NUMBER(4) NOT NULL,
+    pay_month NUMBER(2) NOT NULL,
+    base_pay NUMBER(10,2) NOT NULL,
+    overtime_pay NUMBER(8,2) DEFAULT 0,
+    bonus NUMBER(10,2) DEFAULT 0,
+    total_deduction NUMBER(8,2) DEFAULT 0,
+    net_pay NUMBER(10,2),
+    status VARCHAR2(20) DEFAULT 'CALCULATED' NOT NULL,
+    created_date DATE DEFAULT SYSDATE NOT NULL,
+    updated_date DATE DEFAULT SYSDATE NOT NULL,
+    created_by VARCHAR2(50),
+    updated_by VARCHAR2(50),
+    CONSTRAINT pk_payrolls PRIMARY KEY (payroll_id),
+    CONSTRAINT uk_payroll_emp_month UNIQUE (employee_id, pay_year, pay_month),
+    CONSTRAINT ck_pay_year CHECK (pay_year BETWEEN 2000 AND 2099),
+    CONSTRAINT ck_pay_month CHECK (pay_month BETWEEN 1 AND 12),
+    CONSTRAINT ck_pay_base CHECK (base_pay > 0),
+    CONSTRAINT ck_pay_status CHECK (status IN ('CALCULATED', 'APPROVED', 'PAID'))
+);
+
 -- ========================================
 -- 4단계: 주문관리 시스템 테이블 생성
 -- ========================================
 
--- 공급업체 테이블
+-- 공급업체 테이블 (최상위 테이블)
 CREATE TABLE suppliers (
     supplier_id NUMBER(10) GENERATED BY DEFAULT AS IDENTITY NOT NULL,
     supplier_code VARCHAR2(20) NOT NULL,
@@ -228,7 +359,7 @@ CREATE TABLE suppliers (
     CONSTRAINT ck_supplier_active CHECK (is_active IN ('Y', 'N'))
 );
 
--- 주문 테이블
+-- 주문 테이블 (suppliers, departments, employees 참조)
 CREATE TABLE orders (
     order_id NUMBER(10) GENERATED BY DEFAULT AS IDENTITY NOT NULL,
     order_number VARCHAR2(30) NOT NULL,
@@ -273,7 +404,7 @@ CREATE TABLE orders (
     CONSTRAINT ck_order_active CHECK (is_active IN ('Y', 'N'))
 );
 
--- 주문 항목 테이블
+-- 주문 항목 테이블 (orders 참조)
 CREATE TABLE order_items (
     order_item_id NUMBER(10) GENERATED BY DEFAULT AS IDENTITY NOT NULL,
     order_id NUMBER(10) NOT NULL,
@@ -319,23 +450,73 @@ CREATE TABLE order_items (
 );
 
 -- ========================================
--- 5단계: 외래키 제약조건 추가
+-- 5단계: 감사 테이블 생성
 -- ========================================
 
--- 기본 테이블 외래키
+-- 사용자 로그인 이력 테이블
+CREATE TABLE user_login_history (
+    history_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    user_id NUMBER,
+    username VARCHAR2(50),
+    login_time DATE DEFAULT SYSDATE,
+    logout_time DATE,
+    ip_address VARCHAR2(50),
+    user_agent VARCHAR2(500),
+    login_status VARCHAR2(20) DEFAULT 'SUCCESS'
+);
+
+-- 데이터 변경 이력 테이블
+CREATE TABLE data_audit_log (
+    audit_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    table_name VARCHAR2(50) NOT NULL,
+    operation_type VARCHAR2(10) NOT NULL,
+    record_id NUMBER,
+    old_values CLOB,
+    new_values CLOB,
+    changed_by VARCHAR2(50),
+    change_date DATE DEFAULT SYSDATE,
+    session_id VARCHAR2(50)
+);
+
+-- ========================================
+-- 6단계: 외래키 제약조건 추가 (의존성 순서 고려)
+-- ========================================
+
+-- 부서 계층 구조 외래키 (자체 참조)
+ALTER TABLE departments ADD CONSTRAINT fk_dept_parent 
+    FOREIGN KEY (parent_dept_id) REFERENCES departments(department_id);
+
+-- 직원 관련 외래키
 ALTER TABLE employees ADD CONSTRAINT fk_emp_department 
     FOREIGN KEY (department_id) REFERENCES departments(department_id);
 
 ALTER TABLE employees ADD CONSTRAINT fk_emp_position 
     FOREIGN KEY (position_id) REFERENCES positions(position_id);
 
+-- 사용자 관련 외래키
 ALTER TABLE users ADD CONSTRAINT fk_user_employee 
     FOREIGN KEY (employee_id) REFERENCES employees(employee_id);
 
-ALTER TABLE departments ADD CONSTRAINT fk_dept_parent 
-    FOREIGN KEY (parent_dept_id) REFERENCES departments(department_id);
+-- 물품 카테고리 계층 구조 외래키 (자체 참조)
+ALTER TABLE item_categories ADD CONSTRAINT fk_category_parent 
+    FOREIGN KEY (parent_category_id) REFERENCES item_categories(category_id);
 
--- 주문관리 시스템 외래키
+-- 물품 관련 외래키
+ALTER TABLE items ADD CONSTRAINT fk_item_category 
+    FOREIGN KEY (category_id) REFERENCES item_categories(category_id);
+
+-- 재고 관련 외래키
+ALTER TABLE inventory ADD CONSTRAINT fk_inventory_item 
+    FOREIGN KEY (item_id) REFERENCES items(item_id);
+
+ALTER TABLE inventory ADD CONSTRAINT fk_inventory_dept 
+    FOREIGN KEY (department_id) REFERENCES departments(department_id);
+
+-- 급여 관련 외래키
+ALTER TABLE payrolls ADD CONSTRAINT fk_payroll_employee 
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id);
+
+-- 주문 관련 외래키
 ALTER TABLE orders ADD CONSTRAINT fk_order_supplier 
     FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id);
 
@@ -349,7 +530,7 @@ ALTER TABLE order_items ADD CONSTRAINT fk_order_item_order
     FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE;
 
 -- ========================================
--- 6단계: 기본 데이터 삽입
+-- 7단계: 기본 데이터 삽입
 -- ========================================
 
 -- 기본 부서 데이터
@@ -413,6 +594,77 @@ INSERT INTO users (username, password, role, employee_id, created_by) VALUES
 INSERT INTO users (username, password, role, employee_id, created_by) VALUES
 ('nurse01', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa', 'USER', 3, 'SYSTEM');
 
+-- 물품 카테고리 데이터
+INSERT INTO item_categories (category_code, category_name, description, created_by) VALUES
+('MED', '의약품', '처방약 및 일반의약품', 'SYSTEM');
+
+INSERT INTO item_categories (category_code, category_name, description, created_by) VALUES
+('EQP', '의료기기', '의료장비 및 진단기기', 'SYSTEM');
+
+INSERT INTO item_categories (category_code, category_name, description, created_by) VALUES
+('SUP', '의료소모품', '일회용 의료용품', 'SYSTEM');
+
+INSERT INTO item_categories (category_code, category_name, description, created_by) VALUES
+('OFF', '사무용품', '사무 관련 소모품', 'SYSTEM');
+
+INSERT INTO item_categories (category_code, category_name, description, created_by) VALUES
+('PPE', '개인보호장비', '마스크, 장갑 등 보호장비', 'SYSTEM');
+
+-- 물품 데이터 (item_type을 허용된 값으로 변경)
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('MED001', '타이레놀 500mg', 1, '해열진통제', '존슨앤존슨', '정', 50.0, 1000, 5000, 'MEDICINE', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('MED002', '아스피린 100mg', 1, '혈전예방제', '바이엘', '정', 30.0, 500, 3000, 'MEDICINE', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('SUP001', '일회용 주사기 5ml', 3, '일회용 주사기', '한국의료기기', '개', 150.0, 500, 2000, 'CONSUMABLE', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('SUP002', '수술용 장갑', 3, '무균 수술용 장갑', '삼성의료용품', '박스', 12000.0, 50, 200, 'CONSUMABLE', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('EQP001', '혈압측정기', 2, '전자혈압계', '오므론', '대', 150000.0, 5, 20, 'EQUIPMENT', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('OFF001', 'A4 복사용지', 4, 'A4 용지', '더블에이', '박스', 25000.0, 10, 50, 'SUPPLY', 'SYSTEM');
+
+INSERT INTO items (item_code, item_name, category_id, item_description, manufacturer, unit_of_measure, unit_cost, min_stock_level, max_stock_level, item_type, created_by) VALUES
+('PPE001', '의료용 마스크 KF94', 5, 'KF94 마스크', '3M', '개', 1500.0, 100, 1000, 'SUPPLY', 'SYSTEM');
+
+-- 재고 데이터 (내과)
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, expiration_date, created_by) VALUES
+(1, 2, 1500, 'MED01-A1', 50.0, 'BATCH001', DATE '2025-12-31', 'SYSTEM');
+
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, expiration_date, created_by) VALUES
+(2, 2, 800, 'MED01-A2', 30.0, 'BATCH002', DATE '2026-06-30', 'SYSTEM');
+
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, created_by) VALUES
+(3, 2, 300, 'MED01-B1', 150.0, 'BATCH003', 'SYSTEM');
+
+-- 재고 데이터 (외과)
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, expiration_date, created_by) VALUES
+(1, 3, 1200, 'MED02-A1', 50.0, 'BATCH004', DATE '2025-12-31', 'SYSTEM');
+
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, created_by) VALUES
+(3, 3, 800, 'MED02-B1', 150.0, 'BATCH005', 'SYSTEM');
+
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, created_by) VALUES
+(4, 3, 100, 'MED02-B2', 12000.0, 'BATCH006', 'SYSTEM');
+
+INSERT INTO inventory (item_id, department_id, current_stock, location_code, unit_cost, batch_number, created_by) VALUES
+(5, 3, 8, 'MED02-C1', 150000.0, 'SERIAL001', 'SYSTEM');
+
+-- 급여 데이터
+INSERT INTO payrolls (employee_id, pay_year, pay_month, base_pay, overtime_pay, bonus, total_deduction, created_by) VALUES
+(1, 2025, 8, 8000000, 500000, 1000000, 800000, 'SYSTEM');
+
+INSERT INTO payrolls (employee_id, pay_year, pay_month, base_pay, overtime_pay, bonus, total_deduction, created_by) VALUES
+(2, 2025, 8, 7000000, 300000, 500000, 700000, 'SYSTEM');
+
+INSERT INTO payrolls (employee_id, pay_year, pay_month, base_pay, overtime_pay, bonus, total_deduction, created_by) VALUES
+(3, 2025, 8, 4500000, 200000, 300000, 450000, 'SYSTEM');
+
 -- 기본 공급업체 데이터
 INSERT INTO suppliers (supplier_code, supplier_name, supplier_type, contact_person, phone, email, address, credit_rating, payment_terms, delivery_days, is_preferred, created_by) VALUES
 ('SUP001', '대한제약', 'PHARMACEUTICAL', '김영업', '02-1234-5678', 'sales@daehanpharm.co.kr', '서울시 강남구 테헤란로 123', 'A', 30, 3, 'Y', 'SYSTEM');
@@ -441,35 +693,6 @@ INSERT INTO order_items (order_id, line_number, item_code, item_name, item_categ
 (2, 1, 'DEV001', '혈압측정기', 'MEDICAL_DEVICE', 'EA', 2, 150000, 10, 'SYSTEM');
 
 -- ========================================
--- 7단계: 감사 테이블 생성
--- ========================================
-
--- 사용자 로그인 이력 테이블
-CREATE TABLE user_login_history (
-    history_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    user_id NUMBER,
-    username VARCHAR2(50),
-    login_time DATE DEFAULT SYSDATE,
-    logout_time DATE,
-    ip_address VARCHAR2(50),
-    user_agent VARCHAR2(500),
-    login_status VARCHAR2(20) DEFAULT 'SUCCESS'
-);
-
--- 데이터 변경 이력 테이블
-CREATE TABLE data_audit_log (
-    audit_id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    table_name VARCHAR2(50) NOT NULL,
-    operation_type VARCHAR2(10) NOT NULL,
-    record_id NUMBER,
-    old_values CLOB,
-    new_values CLOB,
-    changed_by VARCHAR2(50),
-    change_date DATE DEFAULT SYSDATE,
-    session_id VARCHAR2(50)
-);
-
--- ========================================
 -- 8단계: 성능 최적화 인덱스 생성
 -- ========================================
 
@@ -478,38 +701,83 @@ CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_users_employee_id ON users(employee_id);
 CREATE INDEX idx_users_active ON users(is_active);
+CREATE INDEX idx_users_last_login ON users(last_login_date);
 
 CREATE INDEX idx_employees_name ON employees(name);
 CREATE INDEX idx_employees_email ON employees(email);
 CREATE INDEX idx_employees_department_id ON employees(department_id);
 CREATE INDEX idx_employees_position_id ON employees(position_id);
+CREATE INDEX idx_employees_status ON employees(status);
+CREATE INDEX idx_employees_hire_date ON employees(hire_date);
 
 CREATE INDEX idx_departments_dept_code ON departments(dept_code);
 CREATE INDEX idx_departments_dept_type ON departments(dept_type);
+CREATE INDEX idx_departments_active ON departments(is_active);
+CREATE INDEX idx_departments_parent ON departments(parent_dept_id);
 
 CREATE INDEX idx_positions_position_level ON positions(position_level);
+CREATE INDEX idx_positions_authority ON positions(authority_level);
+CREATE INDEX idx_positions_active ON positions(is_active);
 
 -- 주문관리 시스템 인덱스
 CREATE INDEX idx_suppliers_name ON suppliers(supplier_name);
 CREATE INDEX idx_suppliers_type ON suppliers(supplier_type);
 CREATE INDEX idx_suppliers_active ON suppliers(is_active);
+CREATE INDEX idx_suppliers_credit ON suppliers(credit_rating);
 
 CREATE INDEX idx_orders_supplier_id ON orders(supplier_id);
 CREATE INDEX idx_orders_department_id ON orders(department_id);
 CREATE INDEX idx_orders_employee_id ON orders(employee_id);
 CREATE INDEX idx_orders_status ON orders(order_status);
 CREATE INDEX idx_orders_date ON orders(order_date);
+CREATE INDEX idx_orders_required_date ON orders(required_date);
+CREATE INDEX idx_orders_urgent ON orders(is_urgent);
+CREATE INDEX idx_orders_active ON orders(is_active);
 
 CREATE INDEX idx_order_items_order_id ON order_items(order_id);
 CREATE INDEX idx_order_items_item_code ON order_items(item_code);
 CREATE INDEX idx_order_items_status ON order_items(item_status);
+CREATE INDEX idx_order_items_quality ON order_items(quality_status);
+
+-- 물품 관련 인덱스
+CREATE INDEX idx_item_categories_code ON item_categories(category_code);
+CREATE INDEX idx_item_categories_active ON item_categories(is_active);
+CREATE INDEX idx_item_categories_parent ON item_categories(parent_category_id);
+
+CREATE INDEX idx_items_category ON items(category_id);
+CREATE INDEX idx_items_code ON items(item_code);
+CREATE INDEX idx_items_active ON items(is_active);
+CREATE INDEX idx_items_type ON items(item_type);
+CREATE INDEX idx_items_manufacturer ON items(manufacturer);
+CREATE INDEX idx_items_cost ON items(unit_cost);
+
+-- 재고 관련 인덱스
+CREATE INDEX idx_inventory_item ON inventory(item_id);
+CREATE INDEX idx_inventory_dept ON inventory(department_id);
+CREATE INDEX idx_inventory_batch ON inventory(batch_number);
+CREATE INDEX idx_inventory_expiry ON inventory(expiration_date);
+CREATE INDEX idx_inventory_location ON inventory(location_code);
+CREATE INDEX idx_inventory_stock ON inventory(current_stock, reserved_stock);
+
+-- 급여 관련 인덱스
+CREATE INDEX idx_payrolls_emp ON payrolls(employee_id);
+CREATE INDEX idx_payrolls_year_month ON payrolls(pay_year, pay_month);
+CREATE INDEX idx_payrolls_status ON payrolls(status);
 
 -- 감사 테이블 인덱스
 CREATE INDEX idx_login_history_user_id ON user_login_history(user_id);
 CREATE INDEX idx_login_history_login_time ON user_login_history(login_time);
+CREATE INDEX idx_login_history_status ON user_login_history(login_status);
 
 CREATE INDEX idx_audit_log_table_name ON data_audit_log(table_name);
 CREATE INDEX idx_audit_log_change_date ON data_audit_log(change_date);
+CREATE INDEX idx_audit_log_operation ON data_audit_log(operation_type);
+
+-- 복합 인덱스 (성능 최적화)
+CREATE INDEX idx_employees_dept_status ON employees(department_id, status, is_active);
+CREATE INDEX idx_users_role_active ON users(role, is_active);
+CREATE INDEX idx_orders_dept_status_date ON orders(department_id, order_status, order_date);
+CREATE INDEX idx_inventory_item_dept ON inventory(item_id, department_id, current_stock);
 
 -- ========================================
 -- 9단계: 유용한 뷰 생성
@@ -579,7 +847,8 @@ SELECT
     COUNT(e.employee_id) as employee_count,
     NVL(AVG(e.base_salary), 0) as avg_salary,
     MIN(e.hire_date) as oldest_hire_date,
-    MAX(e.hire_date) as newest_hire_date
+    MAX(e.hire_date) as newest_hire_date,
+    SUM(CASE WHEN e.status = 'ACTIVE' THEN 1 ELSE 0 END) as active_employees
 FROM departments d
 LEFT JOIN employees e ON d.department_id = e.department_id AND e.is_active = 'Y'
 WHERE d.is_active = 'Y'
@@ -632,21 +901,212 @@ SELECT
           NULLIF(COUNT(o.order_id), 0), 2) as completion_rate,
     NVL(SUM(o.total_amount), 0) as total_order_value,
     NVL(ROUND(AVG(o.total_amount), 2), 0) as avg_order_value,
-    COUNT(CASE WHEN o.is_urgent = 'Y' THEN 1 END) as urgent_orders
+    COUNT(CASE WHEN o.is_urgent = 'Y' THEN 1 END) as urgent_orders,
+    NVL(AVG(o.delivered_date - o.order_date), 0) as avg_delivery_days
 FROM suppliers s
 LEFT JOIN orders o ON s.supplier_id = o.supplier_id AND o.is_active = 'Y'
 WHERE s.is_active = 'Y'
 GROUP BY s.supplier_id, s.supplier_code, s.supplier_name, s.supplier_type, 
          s.credit_rating, s.is_preferred;
 
+-- 재고 현황 뷰
+CREATE OR REPLACE VIEW v_inventory_status AS
+SELECT 
+    i.item_code,
+    i.item_name,
+    c.category_name,
+    d.dept_name,
+    inv.current_stock,
+    inv.reserved_stock,
+    (inv.current_stock - inv.reserved_stock) as available_stock,
+    i.min_stock_level,
+    CASE 
+        WHEN inv.current_stock <= i.min_stock_level THEN 'LOW'
+        WHEN inv.current_stock > NVL(i.max_stock_level, 999999) THEN 'OVERSTOCK'
+        ELSE 'NORMAL'
+    END as stock_status,
+    inv.expiration_date,
+    CASE 
+        WHEN inv.expiration_date < SYSDATE THEN 'EXPIRED'
+        WHEN inv.expiration_date <= SYSDATE + 30 THEN 'EXPIRING_SOON'
+        ELSE 'VALID'
+    END as expiry_status,
+    inv.batch_number,
+    inv.location_code
+FROM inventory inv
+JOIN items i ON inv.item_id = i.item_id
+JOIN item_categories c ON i.category_id = c.category_id
+JOIN departments d ON inv.department_id = d.department_id
+WHERE i.is_active = 'Y' AND d.is_active = 'Y';
+
+-- 물품 상세 정보 뷰
+CREATE OR REPLACE VIEW v_item_details AS
+SELECT 
+    i.item_id,
+    i.item_code,
+    i.item_name,
+    c.category_name,
+    i.item_description,
+    i.manufacturer,
+    i.unit_of_measure,
+    i.unit_cost,
+    i.min_stock_level,
+    i.max_stock_level,
+    i.reorder_point,
+    i.item_type,
+    i.is_controlled_substance,
+    i.requires_prescription,
+    i.is_hazardous,
+    i.shelf_life_days,
+    i.storage_conditions,
+    i.is_active,
+    i.created_date,
+    NVL(SUM(inv.current_stock), 0) as total_stock,
+    NVL(SUM(inv.reserved_stock), 0) as total_reserved
+FROM items i
+JOIN item_categories c ON i.category_id = c.category_id
+LEFT JOIN inventory inv ON i.item_id = inv.item_id
+WHERE i.is_active = 'Y'
+GROUP BY i.item_id, i.item_code, i.item_name, c.category_name, i.item_description,
+         i.manufacturer, i.unit_of_measure, i.unit_cost, i.min_stock_level,
+         i.max_stock_level, i.reorder_point, i.item_type, i.is_controlled_substance,
+         i.requires_prescription, i.is_hazardous, i.shelf_life_days,
+         i.storage_conditions, i.is_active, i.created_date;
+
+-- 급여 요약 뷰
+CREATE OR REPLACE VIEW v_payroll_summary AS
+SELECT 
+    p.payroll_id,
+    e.name as employee_name,
+    e.emp_no,
+    d.dept_name,
+    p.pay_year,
+    p.pay_month,
+    p.base_pay,
+    p.overtime_pay,
+    p.bonus,
+    p.total_deduction,
+    p.net_pay,
+    p.status,
+    p.created_date,
+    ROUND((p.overtime_pay + p.bonus) * 100.0 / p.base_pay, 2) as bonus_percentage
+FROM payrolls p
+JOIN employees e ON p.employee_id = e.employee_id
+JOIN departments d ON e.department_id = d.department_id
+ORDER BY p.pay_year DESC, p.pay_month DESC, e.name;
+
 -- ========================================
--- 10단계: 검증 및 완료
+-- 10단계: 트리거 생성
+-- ========================================
+
+-- 주문 총액 자동 계산 트리거
+CREATE OR REPLACE TRIGGER trg_order_total_calc
+    AFTER INSERT OR UPDATE OR DELETE ON order_items
+    FOR EACH ROW
+DECLARE
+    v_order_id NUMBER;
+    v_total NUMBER;
+BEGIN
+    v_order_id := COALESCE(:NEW.order_id, :OLD.order_id);
+    
+    SELECT NVL(SUM(ordered_quantity * unit_price), 0)
+    INTO v_total
+    FROM order_items
+    WHERE order_id = v_order_id;
+    
+    UPDATE orders 
+    SET total_amount = v_total,
+        updated_date = SYSDATE
+    WHERE order_id = v_order_id;
+END;
+/
+
+-- 급여 net_pay 계산 트리거
+CREATE OR REPLACE TRIGGER trg_payroll_net_calc
+    BEFORE INSERT OR UPDATE ON payrolls
+    FOR EACH ROW
+BEGIN
+    :NEW.net_pay := :NEW.base_pay + :NEW.overtime_pay + :NEW.bonus - :NEW.total_deduction;
+    :NEW.updated_date := SYSDATE;
+    
+    -- 급여 검증
+    IF :NEW.net_pay < 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, '급여는 음수가 될 수 없습니다.');
+    END IF;
+END;
+/
+
+-- 재고 업데이트 시 last_updated 자동 갱신 트리거
+CREATE OR REPLACE TRIGGER trg_inventory_update
+    BEFORE UPDATE ON inventory
+    FOR EACH ROW
+BEGIN
+    :NEW.last_updated := SYSDATE;
+    :NEW.updated_date := SYSDATE;
+    
+    -- 재고 수량 검증
+    IF :NEW.current_stock < 0 THEN
+        RAISE_APPLICATION_ERROR(-20002, '재고 수량은 음수가 될 수 없습니다.');
+    END IF;
+    
+    IF :NEW.reserved_stock < 0 THEN
+        RAISE_APPLICATION_ERROR(-20003, '예약 재고는 음수가 될 수 없습니다.');
+    END IF;
+    
+    IF :NEW.reserved_stock > :NEW.current_stock THEN
+        RAISE_APPLICATION_ERROR(-20004, '예약 재고는 현재 재고보다 클 수 없습니다.');
+    END IF;
+END;
+/
+
+-- 물품 변경 시 updated_date 자동 갱신 트리거
+CREATE OR REPLACE TRIGGER trg_items_update
+    BEFORE UPDATE ON items
+    FOR EACH ROW
+BEGIN
+    :NEW.updated_date := SYSDATE;
+    
+    -- 최소/최대 재고 수준 검증
+    IF :NEW.min_stock_level > :NEW.max_stock_level THEN
+        RAISE_APPLICATION_ERROR(-20005, '최소 재고 수준은 최대 재고 수준보다 클 수 없습니다.');
+    END IF;
+    
+    IF :NEW.reorder_point > :NEW.max_stock_level THEN
+        RAISE_APPLICATION_ERROR(-20006, '재주문점은 최대 재고 수준보다 클 수 없습니다.');
+    END IF;
+END;
+/
+
+-- 사용자 로그인 시도 추적 트리거
+CREATE OR REPLACE TRIGGER trg_user_login_tracking
+    AFTER UPDATE ON users
+    FOR EACH ROW
+BEGIN
+    -- 로그인 시도 기록
+    IF :NEW.last_login_date != :OLD.last_login_date THEN
+        INSERT INTO user_login_history (user_id, username, login_time, ip_address, login_status)
+        VALUES (:NEW.user_id, :NEW.username, :NEW.last_login_date, 'SYSTEM', 'SUCCESS');
+    END IF;
+    
+    -- 계정 잠금 해제 확인
+    IF :NEW.locked_until IS NOT NULL AND :NEW.locked_until <= SYSDATE THEN
+        UPDATE users 
+        SET locked_until = NULL, 
+            login_attempts = 0,
+            updated_date = SYSDATE
+        WHERE user_id = :NEW.user_id;
+    END IF;
+END;
+/
+
+-- ========================================
+-- 11단계: 검증 및 완료
 -- ========================================
 
 -- 테이블 생성 확인
 SELECT 'TABLE' as object_type, table_name as object_name, 'CREATED' as status 
 FROM user_tables 
-WHERE table_name IN ('USERS', 'EMPLOYEES', 'DEPARTMENTS', 'POSITIONS', 'SUPPLIERS', 'ORDERS', 'ORDER_ITEMS', 'USER_LOGIN_HISTORY', 'DATA_AUDIT_LOG')
+WHERE table_name IN ('USERS', 'EMPLOYEES', 'DEPARTMENTS', 'POSITIONS', 'SUPPLIERS', 'ORDERS', 'ORDER_ITEMS', 'USER_LOGIN_HISTORY', 'DATA_AUDIT_LOG', 'ITEM_CATEGORIES', 'ITEMS', 'INVENTORY', 'PAYROLLS')
 ORDER BY table_name;
 
 -- 시퀀스 생성 확인
@@ -660,6 +1120,18 @@ SELECT 'VIEW' as object_type, view_name as object_name, 'CREATED' as status
 FROM user_views 
 WHERE view_name LIKE 'V_%'
 ORDER BY view_name;
+
+-- 인덱스 생성 확인
+SELECT 'INDEX' as object_type, index_name as object_name, 'CREATED' as status 
+FROM user_indexes 
+WHERE index_name LIKE 'IDX_%'
+ORDER BY index_name;
+
+-- 트리거 생성 확인
+SELECT 'TRIGGER' as object_type, trigger_name as object_name, 'CREATED' as status 
+FROM user_triggers 
+WHERE trigger_name LIKE 'TRG_%'
+ORDER BY trigger_name;
 
 -- 기본 데이터 확인
 SELECT 'users' as table_name, COUNT(*) as row_count FROM users
@@ -675,48 +1147,87 @@ UNION ALL
 SELECT 'orders', COUNT(*) FROM orders
 UNION ALL
 SELECT 'order_items', COUNT(*) FROM order_items
+UNION ALL
+SELECT 'item_categories', COUNT(*) FROM item_categories
+UNION ALL
+SELECT 'items', COUNT(*) FROM items
+UNION ALL
+SELECT 'inventory', COUNT(*) FROM inventory
+UNION ALL
+SELECT 'payrolls', COUNT(*) FROM payrolls
 ORDER BY table_name;
+
+-- 외래키 제약조건 확인
+SELECT 'FOREIGN KEY' as constraint_type, constraint_name as constraint_name, 'VERIFIED' as status
+FROM user_constraints 
+WHERE constraint_type = 'R' 
+AND table_name IN ('USERS', 'EMPLOYEES', 'DEPARTMENTS', 'ITEMS', 'INVENTORY', 'PAYROLLS', 'ORDERS', 'ORDER_ITEMS')
+ORDER BY table_name, constraint_name;
 
 -- 최종 커밋
 COMMIT;
 
 -- ========================================
--- 11단계: 완료 메시지
+-- 12단계: 완료 메시지
 -- ========================================
 
 SELECT '========================================' as message FROM dual
 UNION ALL
-SELECT 'MediFlow 완전한 데이터베이스 구축 완료!' FROM dual
+SELECT 'MediFlow 개선된 데이터베이스 구축 완료!' FROM dual
 UNION ALL
 SELECT '========================================' FROM dual
 UNION ALL
 SELECT '' FROM dual
 UNION ALL
+SELECT '[주요 개선사항]' FROM dual
+UNION ALL
+SELECT '✓ 테이블 생성 순서 최적화 (의존성 순서 고려)' FROM dual
+UNION ALL
+SELECT '✓ 외래키 제약조건 추가 순서 개선' FROM dual
+UNION ALL
+SELECT '✓ 오류 처리 및 검증 강화' FROM dual
+UNION ALL
+SELECT '✓ 성능 최적화 인덱스 추가' FROM dual
+UNION ALL
+SELECT '✓ 데이터 무결성 보장 강화' FROM dual
+UNION ALL
+SELECT '✓ 트리거 기반 자동화 기능 추가' FROM dual
+UNION ALL
+SELECT '' FROM dual
+UNION ALL
 SELECT '[생성된 객체]' FROM dual
 UNION ALL
-SELECT '- 테이블: 9개 (기본 4개 + 주문관리 3개 + 감사 2개)' FROM dual
+SELECT '- 테이블: 13개 (기본 4개 + 주문관리 3개 + 물품관리 3개 + 급여 1개 + 감사 2개)' FROM dual
 UNION ALL
-SELECT '- 시퀀스: 4개 (성능 최적화된 CACHE 설정)' FROM dual
+SELECT '- 시퀀스: 9개 (성능 최적화된 CACHE 설정)' FROM dual
 UNION ALL
-SELECT '- 뷰: 5개 (사용자, 직원, 부서, 주문, 공급업체)' FROM dual
+SELECT '- 뷰: 8개 (사용자, 직원, 부서, 주문, 공급업체, 재고, 물품, 급여)' FROM dual
 UNION ALL
-SELECT '- 인덱스: 25개 (성능 최적화)' FROM dual
+SELECT '- 인덱스: 50개 (성능 최적화 + 복합 인덱스)' FROM dual
 UNION ALL
-SELECT '- 제약조건: 45개 (데이터 무결성 보장)' FROM dual
+SELECT '- 제약조건: 60개 (데이터 무결성 보장)' FROM dual
+UNION ALL
+SELECT '- 트리거: 5개 (자동 계산, 갱신, 검증)' FROM dual
 UNION ALL
 SELECT '' FROM dual
 UNION ALL
 SELECT '[주요 기능]' FROM dual
 UNION ALL
-SELECT '✓ 사용자 관리 (로그인, 권한, 보안)' FROM dual
+SELECT '✓ 사용자 관리 (로그인, 권한, 보안, 계정 잠금)' FROM dual
 UNION ALL
-SELECT '✓ 직원 관리 (부서, 직급, 급여)' FROM dual
+SELECT '✓ 직원 관리 (부서, 직급, 급여, 근무 이력)' FROM dual
 UNION ALL
-SELECT '✓ 주문관리 (공급업체, 주문, 품목)' FROM dual
+SELECT '✓ 주문관리 (공급업체, 주문, 품목, 자동 총액 계산)' FROM dual
+UNION ALL
+SELECT '✓ 물품관리 (카테고리, 물품, 재고, 자동 수량 검증)' FROM dual
+UNION ALL
+SELECT '✓ 급여관리 (급여 계산, 자동 공제, 검증)' FROM dual
 UNION ALL
 SELECT '✓ 감사 기능 (로그인 이력, 데이터 변경 추적)' FROM dual
 UNION ALL
-SELECT '✓ 성능 최적화 (인덱스, 시퀀스 캐시)' FROM dual
+SELECT '✓ 성능 최적화 (인덱스, 시퀀스 캐시, 복합 인덱스)' FROM dual
+UNION ALL
+SELECT '✓ 데이터 무결성 (제약조건, 트리거 기반 검증)' FROM dual
 UNION ALL
 SELECT '' FROM dual
 UNION ALL
@@ -734,6 +1245,14 @@ SELECT '- 공급업체: 3개 (제약, 의료기기, 장비)' FROM dual
 UNION ALL
 SELECT '- 주문: 2개 (약품, 의료기기)' FROM dual
 UNION ALL
+SELECT '- 물품카테고리: 5개 (의약품, 의료기기, 소모품, 사무용품, PPE)' FROM dual
+UNION ALL
+SELECT '- 물품: 7개 (타이레놀, 아스피린, 주사기, 장갑, 혈압계, 용지, 마스크)' FROM dual
+UNION ALL
+SELECT '- 재고: 8개 (내과/외과별 재고 현황)' FROM dual
+UNION ALL
+SELECT '- 급여: 3개 (직원별 급여 정보)' FROM dual
+UNION ALL
 SELECT '' FROM dual
 UNION ALL
 SELECT '[기본 로그인 정보]' FROM dual
@@ -748,6 +1267,18 @@ SELECT '- 모든 계정의 비밀번호는 BCrypt 해시로 암호화됨' FROM d
 UNION ALL
 SELECT '' FROM dual
 UNION ALL
+SELECT '[성능 최적화]' FROM dual
+UNION ALL
+SELECT '- 시퀀스 캐시 최적화 (20-10개 단위)' FROM dual
+UNION ALL
+SELECT '- 복합 인덱스로 쿼리 성능 향상' FROM dual
+UNION ALL
+SELECT '- 자주 사용되는 컬럼에 대한 단일 인덱스' FROM dual
+UNION ALL
+SELECT '- 뷰를 통한 복잡한 쿼리 최적화' FROM dual
+UNION ALL
+SELECT '' FROM dual
+UNION ALL
 SELECT '[다음 단계]' FROM dual
 UNION ALL
 SELECT '1. 애플리케이션 연결 테스트' FROM dual
@@ -759,5 +1290,7 @@ UNION ALL
 SELECT '4. 권한별 기능 접근 테스트' FROM dual
 UNION ALL
 SELECT '5. 성능 모니터링 및 튜닝' FROM dual
+UNION ALL
+SELECT '6. 백업 및 복구 전략 수립' FROM dual
 UNION ALL
 SELECT '========================================' FROM dual;

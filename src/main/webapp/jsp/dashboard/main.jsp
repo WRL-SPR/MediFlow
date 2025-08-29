@@ -3,6 +3,11 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
+<%-- 캐시 방지 메타 태그 --%>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
 <%-- 세션 검증 --%>
 <c:if test="${empty sessionScope.userId}">
     <c:redirect url="/login?action=form&error=Login required"/>
@@ -108,13 +113,15 @@
             </div>
         </article>
 
+
+        
         <article class="stat-card info" role="article" aria-labelledby="totalEmployeesLabel">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
                     <div class="stat-number" 
                          id="totalEmployees" 
                          data-count="${not empty statistics.totalEmployees ? statistics.totalEmployees : 0}"
-                         aria-describedby="totalEmployeesLabel totalEmployeesChange">0</div>
+                         aria-describedby="totalEmployeesLabel totalEmployeesChange">${not empty statistics.totalEmployees ? statistics.totalEmployees : 0}</div>
                     <div class="stat-label" id="totalEmployeesLabel">총 직원 수</div>
                     <div class="stat-change positive" id="totalEmployeesChange" role="status" aria-live="polite">
                         <i class="fas fa-arrow-up" aria-hidden="true"></i>+2.1%
@@ -125,6 +132,8 @@
                 </div>
             </div>
         </article>
+        
+
 
         <article class="stat-card warning" role="article" aria-labelledby="pendingOrdersLabel">
             <div class="d-flex justify-content-between align-items-start">
@@ -228,13 +237,7 @@
                                                 <c:out value="${notification.message}"/>
                                             </div>
                                         </div>
-                                        <c:if test="${not empty notification.action}">
-                                            <a href="${pageContext.request.contextPath}${notification.action}" 
-                                               class="btn btn-sm btn-outline-primary"
-                                               aria-label="${notification.title} 상세보기">
-                                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                                            </a>
-                                        </c:if>
+
                                     </div>
                                 </div>
                             </c:forEach>
@@ -378,6 +381,7 @@ const Dashboard = {
     init() {
         this.updateCurrentTime();
         this.setupEventListeners();
+        this.fetchStatistics(); // 통계 데이터 즉시 업데이트
         this.animateNumbers();
         this.createCharts();
         this.startRealTimeUpdates();
@@ -638,25 +642,22 @@ const Dashboard = {
         try {
             this.state.isLoading = true;
             
-            const response = await fetch('${pageContext.request.contextPath}/dashboard/api/stats', {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                credentials: 'same-origin'
-            });
+            // 서버에서 받은 통계 데이터 사용
+            const data = {
+                totalItems: parseInt('${not empty statistics.totalItems ? statistics.totalItems : 0}') || 0,
+                totalEmployees: parseInt('${not empty statistics.totalEmployees ? statistics.totalEmployees : 0}') || 0,
+                pendingOrders: parseInt('${not empty statistics.pendingOrders ? statistics.pendingOrders : 0}') || 0,
+                lowStockCount: parseInt('${not empty statistics.lowStockCount ? statistics.lowStockCount : 0}') || 0
+            };
             
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+            console.log('통계 데이터:', data);
+            console.log('totalEmployees 값:', data.totalEmployees);
+            console.log('서버에서 받은 totalEmployees:', '${statistics.totalEmployees}');
             
-            const data = await response.json();
             this.updateStatistics(data);
             
         } catch (error) {
             console.warn('통계 업데이트 실패:', error.message);
-            // 사용자에게 알림 표시하지 않음 (백그라운드 업데이트)
         } finally {
             this.state.isLoading = false;
         }
@@ -673,9 +674,11 @@ const Dashboard = {
         
         updates.forEach(({ id, value }) => {
             const element = document.getElementById(id);
-            if (element && value !== undefined) {
-                element.textContent = parseInt(value).toLocaleString();
-                element.dataset.count = value;
+            if (element && value !== undefined && value !== null) {
+                const numValue = parseInt(value) || 0;
+                element.textContent = numValue.toLocaleString();
+                element.dataset.count = numValue;
+                console.log(`${id} 업데이트: ${numValue}`);
             }
         });
     },

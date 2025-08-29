@@ -11,17 +11,10 @@ import com.mediflow.util.DBUtil;
 public abstract class BaseDAO {
     
     /**
-     * 데이터베이스 연결 가져오기
-     */
-    protected Connection getConnection() throws SQLException {
-        return DBUtil.getConnection();
-    }
-    
-    /**
      * SELECT 쿼리 - 여러 행 조회 (OpenJDK 21 최적화)
      */
     protected final List<Map<String, Object>> selectList(String sql, Object... params) {
-        try (Connection conn = getConnection();
+        try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             // 파라미터 설정
@@ -49,7 +42,8 @@ public abstract class BaseDAO {
         while (rs.next()) {
             Map<String, Object> row = new HashMap<>();
             for (int i = 1; i <= columnCount; i++) {
-                String columnName = metaData.getColumnName(i).toLowerCase();
+                // getColumnLabel을 사용하여 별칭(alias)을 우선적으로 가져옴
+                String columnName = metaData.getColumnLabel(i).toLowerCase();
                 Object value = rs.getObject(i);
                 row.put(columnName, value);
             }
@@ -71,16 +65,29 @@ public abstract class BaseDAO {
      * INSERT, UPDATE, DELETE 쿼리
      */
     protected final int executeUpdate(String sql, Object... params) {
-        try (Connection conn = getConnection();
+        try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
+            System.out.println("[BaseDAO] executeUpdate 실행:");
+            System.out.println("- SQL: " + sql);
+            System.out.println("- 파라미터 개수: " + params.length);
+            
             for (int i = 0; i < params.length; i++) {
+                System.out.println("- 파라미터[" + i + "]: " + params[i] + " (타입: " + (params[i] != null ? params[i].getClass().getSimpleName() : "null") + ")");
                 pstmt.setObject(i + 1, params[i]);
             }
             
-            return pstmt.executeUpdate();
+            int result = pstmt.executeUpdate();
+            System.out.println("[BaseDAO] executeUpdate 완료 - 영향받은 행 수: " + result);
+            
+            return result;
             
         } catch (SQLException e) {
+            System.err.println("[BaseDAO] executeUpdate 오류: " + e.getMessage());
+            System.err.println("- SQL: " + sql);
+            System.err.println("- SQL State: " + e.getSQLState());
+            System.err.println("- Error Code: " + e.getErrorCode());
+            e.printStackTrace();
             throw new RuntimeException("데이터 처리 중 오류 발생: " + sql, e);
         }
     }

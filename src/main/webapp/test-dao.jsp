@@ -39,20 +39,24 @@
         out.println("<p><strong>공급업체 수:</strong> " + supplierCount + "개</p>");
         
         if (supplierCount > 0) {
-            List<Supplier> suppliers = supplierDAO.getAllActiveSuppliers();
-            out.println("<table>");
-            out.println("<tr><th>ID</th><th>코드</th><th>이름</th><th>유형</th><th>상태</th></tr>");
-            for (Supplier supplier : suppliers) {
-                out.println("<tr>");
-                out.println("<td>" + supplier.getSupplierId() + "</td>");
-                out.println("<td>" + supplier.getSupplierCode() + "</td>");
-                out.println("<td>" + supplier.getSupplierName() + "</td>");
-                out.println("<td>" + supplier.getSupplierType() + "</td>");
-                out.println("<td>" + (supplier.isActive() ? "활성" : "비활성") + "</td>");
-                out.println("</tr>");
+            try {
+                List<Supplier> suppliers = supplierDAO.getAllActiveSuppliers();
+                out.println("<table>");
+                out.println("<tr><th>ID</th><th>코드</th><th>이름</th><th>유형</th><th>상태</th></tr>");
+                for (Supplier supplier : suppliers) {
+                    out.println("<tr>");
+                    out.println("<td>" + supplier.getSupplierId() + "</td>");
+                    out.println("<td>" + supplier.getSupplierCode() + "</td>");
+                    out.println("<td>" + supplier.getSupplierName() + "</td>");
+                    out.println("<td>" + supplier.getSupplierType() + "</td>");
+                    out.println("<td>" + (supplier.isActive() ? "활성" : "비활성") + "</td>");
+                    out.println("</tr>");
+                }
+                out.println("</table>");
+                out.println("<div class='success'>✅ SupplierDAO 테스트 성공</div>");
+            } catch (Exception e) {
+                out.println("<div class='error'>❌ SupplierDAO 조회 실패: " + e.getMessage() + "</div>");
             }
-            out.println("</table>");
-            out.println("<div class='success'>✅ SupplierDAO 테스트 성공</div>");
         } else {
             out.println("<div class='info'>ℹ️ 공급업체 데이터가 없습니다.</div>");
         }
@@ -63,11 +67,10 @@
         out.println("<h3>🏢 DepartmentDAO 테스트</h3>");
         
         DepartmentDAO departmentDAO = new DepartmentDAO();
-        int deptCount = departmentDAO.getDepartmentCount();
-        out.println("<p><strong>부서 수:</strong> " + deptCount + "개</p>");
+        List<Department> departments = departmentDAO.findAll();
+        out.println("<p><strong>부서 수:</strong> " + departments.size() + "개</p>");
         
-        if (deptCount > 0) {
-            List<Department> departments = departmentDAO.getAllDepartments();
+        if (!departments.isEmpty()) {
             out.println("<table>");
             out.println("<tr><th>ID</th><th>코드</th><th>이름</th><th>유형</th><th>상태</th></tr>");
             for (Department dept : departments) {
@@ -91,11 +94,10 @@
         out.println("<h3>👥 EmployeeDAO 테스트</h3>");
         
         EmployeeDAO employeeDAO = new EmployeeDAO();
-        int empCount = employeeDAO.getEmployeeCount();
-        out.println("<p><strong>직원 수:</strong> " + empCount + "개</p>");
+        List<Employee> employees = employeeDAO.findAll();
+        out.println("<p><strong>직원 수:</strong> " + employees.size() + "개</p>");
         
-        if (empCount > 0) {
-            List<Employee> employees = employeeDAO.getAllActiveEmployees();
+        if (!employees.isEmpty()) {
             out.println("<table>");
             out.println("<tr><th>ID</th><th>번호</th><th>이름</th><th>이메일</th><th>부서ID</th></tr>");
             for (Employee emp : employees) {
@@ -118,26 +120,31 @@
         out.println("<div class='test-section'>");
         out.println("<h3>👔 PositionDAO 테스트</h3>");
         
-        PositionDAO positionDAO = new PositionDAO();
-        int posCount = positionDAO.getPositionCount();
-        out.println("<p><strong>직급 수:</strong> " + posCount + "개</p>");
-        
-        if (posCount > 0) {
-            List<Position> positions = positionDAO.getAllPositions();
-            out.println("<table>");
-            out.println("<tr><th>ID</th><th>이름</th><th>레벨</th><th>상태</th></tr>");
-            for (Position pos : positions) {
-                out.println("<tr>");
-                out.println("<td>" + pos.getPositionId() + "</td>");
-                out.println("<td>" + pos.getPositionName() + "</td>");
-                out.println("<td>" + pos.getPositionLevel() + "</td>");
-                out.println("<td>" + (pos.isActive() ? "활성" : "비활성") + "</td>");
-                out.println("</tr>");
+        try {
+            PositionDAO positionDAO = new PositionDAO();
+            List<Position> positions = positionDAO.findAll();
+            int posCount = positions != null ? positions.size() : 0;
+            out.println("<p><strong>직급 수:</strong> " + posCount + "개</p>");
+            
+            if (posCount > 0) {
+                out.println("<table>");
+                out.println("<tr><th>ID</th><th>이름</th><th>레벨</th><th>상태</th></tr>");
+                for (Position pos : positions) {
+                    out.println("<tr>");
+                    out.println("<td>" + (pos.getPositionId() != null ? pos.getPositionId() : "-") + "</td>");
+                    out.println("<td>" + (pos.getPositionName() != null ? pos.getPositionName() : "-") + "</td>");
+                    out.println("<td>" + (pos.getPositionLevel() != null ? pos.getPositionLevel() : "-") + "</td>");
+                    out.println("<td>" + (pos.isActive() ? "활성" : "비활성") + "</td>");
+                    out.println("</tr>");
+                }
+                out.println("</table>");
+                out.println("<div class='success'>✅ PositionDAO 테스트 성공</div>");
+            } else {
+                out.println("<div class='info'>ℹ️ 직급 데이터가 없습니다.</div>");
             }
-            out.println("</table>");
-            out.println("<div class='success'>✅ PositionDAO 테스트 성공</div>");
-        } else {
-            out.println("<div class='info'>ℹ️ 직급 데이터가 없습니다.</div>");
+        } catch (Exception e) {
+            out.println("<div class='error'>❌ PositionDAO 테스트 실패: " + e.getMessage() + "</div>");
+            e.printStackTrace();
         }
         out.println("</div>");
 

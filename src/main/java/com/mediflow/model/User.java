@@ -122,8 +122,8 @@ public class User {
     }
     
     public String getBirth() {
-        return employee != null && employee.getBirthDate() != null ? 
-            employee.getBirthDate().toString() : null;
+        return employee != null && employee.getHireDate() != null ? 
+            employee.getHireDate().toString() : null;
     }
     
     public void setBirth(String birth) {

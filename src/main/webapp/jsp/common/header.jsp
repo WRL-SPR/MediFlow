@@ -6,7 +6,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8">ㄹ 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${pageTitle} - MediFlow</title>
     
@@ -218,11 +218,18 @@
                             <i class="fas fa-shopping-cart me-1"></i>주문관리
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/employee') ? 'active' : ''}" 
-                           href="${pageContext.request.contextPath}/employee">
-                            <i class="fas fa-users me-1"></i>직원관리
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle ${fn:contains(pageContext.request.requestURI, '/hr') ? 'active' : ''}" 
+                           href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-users me-1"></i>인사관리
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/hr/employee">직원 관리</a></li>
+                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/hr/payroll">급여 관리</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/hr/department">부서 관리</a></li>
+                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/hr/position">직급 관리</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/reports') ? 'active' : ''}" 

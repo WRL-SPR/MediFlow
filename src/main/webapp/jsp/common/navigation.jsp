@@ -38,10 +38,19 @@
                             </a></li>
                         </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<%= contextPath %>/employee">
-                            <i class="fas fa-users me-1"></i>직원관리
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="hrDropdown" role="button" 
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-users me-1"></i>인사관리
                         </a>
+                        <ul class="dropdown-menu" aria-labelledby="hrDropdown">
+                            <li><a class="dropdown-item" href="<%= contextPath %>/hr/employees">
+                                <i class="fas fa-user-tie me-2"></i>직원관리
+                            </a></li>
+                            <li><a class="dropdown-item" href="<%= contextPath %>/hr/payroll">
+                                <i class="fas fa-money-bill-wave me-2"></i>급여관리
+                            </a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="<%= contextPath %>/reports">

@@ -115,7 +115,12 @@ public class UserLoginHistoryDAO extends BaseDAO {
         return historyList;
     }
     
-    // ResultSet을 UserLoginHistory 객체로 매핑
+    private Connection getConnection() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	// ResultSet을 UserLoginHistory 객체로 매핑
     private UserLoginHistory mapResultSetToLoginHistory(ResultSet rs) throws SQLException {
         UserLoginHistory history = new UserLoginHistory();
         history.setHistoryId(rs.getLong("history_id"));

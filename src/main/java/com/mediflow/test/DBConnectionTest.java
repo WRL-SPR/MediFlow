@@ -2,12 +2,15 @@ package com.mediflow.test;
 
 import com.mediflow.util.DBUtil;
 import com.mediflow.dao.SupplierDAO;
+import com.mediflow.model.Supplier;
 import com.mediflow.dao.DepartmentDAO;
 import com.mediflow.dao.EmployeeDAO;
 import com.mediflow.dao.PositionDAO;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
 
 /**
  * DB 연결 및 DAO 테스트 클래스
@@ -82,7 +85,7 @@ public class DBConnectionTest {
             System.out.println("✅ 공급업체 수 조회 성공: " + count + "개");
             
             // 모든 활성 공급업체 조회
-            var suppliers = supplierDAO.getAllActiveSuppliers();
+            List<Supplier> suppliers = supplierDAO.getAllActiveSuppliers();
             System.out.println("✅ 활성 공급업체 조회 성공: " + suppliers.size() + "개");
             
         } catch (SQLException e) {
@@ -100,19 +103,15 @@ public class DBConnectionTest {
         try {
             DepartmentDAO departmentDAO = new DepartmentDAO();
             
-            // 부서 수 조회
-            int count = departmentDAO.getDepartmentCount();
-            System.out.println("✅ 부서 수 조회 성공: " + count + "개");
-            
             // 모든 부서 조회
-            var departments = departmentDAO.getAllDepartments();
+            List<com.mediflow.model.Department> departments = departmentDAO.findAll();
             System.out.println("✅ 모든 부서 조회 성공: " + departments.size() + "개");
             
-            // 부서별 통계 조회
-            var departmentsWithStats = departmentDAO.getDepartmentsWithStats();
-            System.out.println("✅ 부서별 통계 조회 성공: " + departmentsWithStats.size() + "개");
+            // 부서별 직원 수 조회
+            List<Map<String, Object>> departmentsWithStats = departmentDAO.getEmployeeCountByDepartment();
+            System.out.println("✅ 부서별 직원 수 조회 성공: " + departmentsWithStats.size() + "개");
             
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("❌ DepartmentDAO 테스트 중 오류 발생: " + e.getMessage());
             e.printStackTrace();
         }
@@ -128,14 +127,14 @@ public class DBConnectionTest {
             EmployeeDAO employeeDAO = new EmployeeDAO();
             
             // 직원 수 조회
-            int count = employeeDAO.getEmployeeCount();
-            System.out.println("✅ 직원 수 조회 성공: " + count + "개");
+            List<Map<String, Object>> count = employeeDAO.getEmployeeCountByDepartment();
+            System.out.println("✅ 직원 수 조회 성공: " + count.size() + "개 부서");
             
-            // 모든 활성 직원 조회
-            var employees = employeeDAO.getAllActiveEmployees();
-            System.out.println("✅ 활성 직원 조회 성공: " + employees.size() + "개");
+            // 모든 직원 조회
+            List<com.mediflow.model.Employee> employees = employeeDAO.findAll();
+            System.out.println("✅ 모든 직원 조회 성공: " + employees.size() + "개");
             
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("❌ EmployeeDAO 테스트 중 오류 발생: " + e.getMessage());
             e.printStackTrace();
         }
@@ -150,19 +149,15 @@ public class DBConnectionTest {
         try {
             PositionDAO positionDAO = new PositionDAO();
             
-            // 직급 수 조회
-            int count = positionDAO.getPositionCount();
-            System.out.println("✅ 직급 수 조회 성공: " + count + "개");
-            
             // 모든 직급 조회
-            var positions = positionDAO.getAllPositions();
+            List<com.mediflow.model.Position> positions = positionDAO.findAll();
             System.out.println("✅ 모든 직급 조회 성공: " + positions.size() + "개");
             
             // 직급별 직원 수 조회
-            var positionsWithEmployeeCount = positionDAO.getPositionsWithEmployeeCount();
+            List<Map<String, Object>> positionsWithEmployeeCount = positionDAO.getEmployeeCountByPosition();
             System.out.println("✅ 직급별 직원 수 조회 성공: " + positionsWithEmployeeCount.size() + "개");
             
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("❌ PositionDAO 테스트 중 오류 발생: " + e.getMessage());
             e.printStackTrace();
         }

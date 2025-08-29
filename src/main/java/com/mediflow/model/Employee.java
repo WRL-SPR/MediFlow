@@ -1,148 +1,87 @@
 package com.mediflow.model;
 
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-/**
- * 직원 정보를 담는 모델 클래스
- */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Employee {
-    private Long employeeId;
-    private String empNo;
-    private String name;
-    private String email;
-    private String phone;
-    private Date birthDate;
-    private Date hireDate;
-    private Date terminationDate;
-    private Long departmentId; // Department 객체 대신 ID만 저장
-    private Long positionId;   // Position 객체 대신 ID만 저장
-    private BigDecimal baseSalary;
-    private String employmentType;
-    private String status;
-    private String address;
-    private String emergencyContact;
-    private String isActive;
-    private Date createdDate;
-    private Date updatedDate;
-    private String createdBy;
-    private String updatedBy;
     
-    // 기본 생성자
-    public Employee() {}
+    // ========================================
+    // 기본 정보 필드 (employees 테이블)
+    // ========================================
     
-    // 전체 매개변수 생성자
-    public Employee(Long employeeId, String empNo, String name, String email, String phone,
-                   Date birthDate, Date hireDate, Date terminationDate, Long departmentId,
-                   Long positionId, BigDecimal baseSalary, String employmentType, String status,
-                   String address, String emergencyContact, String isActive, Date createdDate,
-                   Date updatedDate, String createdBy, String updatedBy) {
-        this.employeeId = employeeId;
-        this.empNo = empNo;
-        this.name = name;
-        this.email = email;
-        this.phone = phone;
-        this.birthDate = birthDate;
-        this.hireDate = hireDate;
-        this.terminationDate = terminationDate;
-        this.departmentId = departmentId;
-        this.positionId = positionId;
-        this.baseSalary = baseSalary;
-        this.employmentType = employmentType;
-        this.status = status;
-        this.address = address;
-        this.emergencyContact = emergencyContact;
-        this.isActive = isActive;
-        this.createdDate = createdDate;
-        this.updatedDate = updatedDate;
-        this.createdBy = createdBy;
-        this.updatedBy = updatedBy;
-    }
+    private Long employeeId;           // 직원 ID (PRIMARY KEY)
+    private String empNo;              // 직원번호 (UNIQUE) - EMP000001 형식
+    private String name;               // 이름
+    private String email;              // 이메일
+    private String phone;              // 전화번호
+    private LocalDate hireDate;        // 입사일
     
-    // Getters and Setters
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
+    // 관계형 필드
+    private Long departmentId;         // 부서 ID (FOREIGN KEY)
+    private String positionId;         // 직급 코드 - 1, 2, 3, 4, 5
     
-    public String getEmpNo() { return empNo; }
-    public void setEmpNo(String empNo) { this.empNo = empNo; }
+    // 급여 정보
+    private BigDecimal baseSalary;     // 기본급
     
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    // 고용 정보
+    private String employmentType;     // 고용 형태 (FULL_TIME, PART_TIME, CONTRACT)
+    private String status;             // 상태 (ACTIVE, INACTIVE)
     
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    // 시스템 필드
+    private LocalDateTime createdDate; // 생성 일시
+    private LocalDateTime updatedDate; // 수정 일시 (추가!)
     
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
+    // ========================================
+    // 조인용 필드 (JOIN 결과에서 사용)
+    // ========================================
     
-    public Date getBirthDate() { return birthDate; }
-    public void setBirthDate(Date birthDate) { this.birthDate = birthDate; }
+    private String departmentName;     // 부서명 (departments.dept_name)
+    private String positionName;       // 직급명 (positions.position_name)
+    private String deptCode;           // 부서 코드 (departments.dept_code)
+    private Integer positionLevel;     // 직급 레벨 (추가!)
     
-    public Date getHireDate() { return hireDate; }
-    public void setHireDate(Date hireDate) { this.hireDate = hireDate; }
+    // ========================================
+    // 비즈니스 로직 메서드
+    // ========================================
     
-    public Date getTerminationDate() { return terminationDate; }
-    public void setTerminationDate(Date terminationDate) { this.terminationDate = terminationDate; }
-    
-    public Long getDepartmentId() { return departmentId; }
-    public void setDepartmentId(Long departmentId) { this.departmentId = departmentId; }
-    
-    public Long getPositionId() { return positionId; }
-    public void setPositionId(Long positionId) { this.positionId = positionId; }
-    
-    public BigDecimal getBaseSalary() { return baseSalary; }
-    public void setBaseSalary(BigDecimal baseSalary) { this.baseSalary = baseSalary; }
-    
-    public String getEmploymentType() { return employmentType; }
-    public void setEmploymentType(String employmentType) { this.employmentType = employmentType; }
-    
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
-    
-    public String getEmergencyContact() { return emergencyContact; }
-    public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact; }
-    
-    public String getIsActive() { return isActive; }
-    public void setIsActive(String isActive) { this.isActive = isActive; }
-    
-    public Date getCreatedDate() { return createdDate; }
-    public void setCreatedDate(Date createdDate) { this.createdDate = createdDate; }
-    
-    public Date getUpdatedDate() { return updatedDate; }
-    public void setUpdatedDate(Date updatedDate) { this.updatedDate = updatedDate; }
-    
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
-    
-    public String getUpdatedBy() { return updatedBy; }
-    public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
-    
-    // 유틸리티 메서드
+    /**
+     * 재직 상태 확인
+     */
     public boolean isActive() {
-        return "Y".equals(isActive);
+        return "ACTIVE".equals(status);
     }
     
-    public boolean isTerminated() {
-        return terminationDate != null;
+    // ========================================
+    // ID 관련 메서드 (Servlet에서 사용)
+    // ========================================
+    
+    public void setId(Long id) {
+        this.employeeId = id;
+    }
+
+    public Long getId() {
+        return this.employeeId;
     }
     
-    public String getDisplayName() {
-        return empNo + " - " + name;
+    // ========================================
+    // 추가로 필요한 getter/setter (Lombok이 자동 생성하지만 명시적 추가)
+    // ========================================
+    
+    /**
+     * 수정 일시 설정 (updatedAt 호환)
+     */
+    public LocalDateTime getUpdatedAt() {
+        return this.updatedDate;
     }
     
-    @Override
-    public String toString() {
-        return "Employee{" +
-                "employeeId=" + employeeId +
-                ", empNo='" + empNo + '\'' +
-                ", name='" + name + '\'' +
-                ", email='" + email + '\'' +
-                ", departmentId=" + departmentId +
-                ", positionId=" + positionId +
-                ", isActive='" + isActive + '\'' +
-                '}';
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedDate = updatedAt;
     }
 }
