@@ -54,7 +54,8 @@
                 %>
                     <tr>
                         <td><%= order.getOrderId() %></td>
-                        <td><a href="<%= request.getContextPath() %>/order?action=detail&id=<%= order.getOrderId() %>"><%= order.getOrderNumber() %></a></td>
+                        <%-- <td><a href="<%= request.getContextPath() %>/order?action=detail&id=<%= order.getOrderId() %>"><%= order.getOrderNumber() %></a></td>  --%>
+                        <td><%= order.getOrderNumber() %></td>
                         <td><%= order.getSupplierCode() != null ? order.getSupplierCode() : order.getSupplierId() %></td>
                         <td><%= order.getTotalAmount() != null ? nf.format(order.getTotalAmount()) : "" %></td>
                         <td><%= sdf.format(order.getOrderDate()) %></td>
