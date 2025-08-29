@@ -111,6 +111,8 @@ public class Item {
     public BigDecimal getCostPrice() { return costPrice; }
     public void setCostPrice(BigDecimal costPrice) { this.costPrice = costPrice; }
     
+    public BigDecimal getUnitCost() { return costPrice; } // getUnitCost()는 getCostPrice()와 동일
+    
     public String getSupplierCode() { return supplierCode; }
     public void setSupplierCode(String supplierCode) { this.supplierCode = supplierCode; }
     

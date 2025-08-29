@@ -9,10 +9,10 @@ import java.util.List;
  */
 public class Order {
     private Long orderId;
-    private String orderNumber;
-    private Long supplierId;      // Supplier 객체 대신 ID만 저장
+    private String orderNumber;//
+    private Long supplierId;    //  // Supplier 객체 대신 ID만 저장
     private Long departmentId;    // Department 객체 대신 ID만 저장
-    private Long employeeId;      // Employee 객체 대신 ID만 저장
+    private Long employeeId;   //   // Employee 객체 대신 ID만 저장
     private Date orderDate;
     private Date requiredDate;
     private Date promisedDate;
@@ -37,6 +37,8 @@ public class Order {
     private String trackingNumber;
     private String isUrgent;
     private String isActive;
+    private String supplierCode;  // 공급업체 코드
+    private String orderNotes;    // 주문 비고
     private Date createdDate;
     private Date updatedDate;
     private String createdBy;
@@ -176,6 +178,12 @@ public class Order {
     
     public String getIsActive() { return isActive; }
     public void setIsActive(String isActive) { this.isActive = isActive; }
+    
+    public String getSupplierCode() { return supplierCode; }
+    public void setSupplierCode(String supplierCode) { this.supplierCode = supplierCode; }
+    
+    public String getOrderNotes() { return orderNotes; }
+    public void setOrderNotes(String orderNotes) { this.orderNotes = orderNotes; }
     
     public Date getCreatedDate() { return createdDate; }
     public void setCreatedDate(Date createdDate) { this.createdDate = createdDate; }

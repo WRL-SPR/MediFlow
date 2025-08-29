@@ -94,15 +94,7 @@
         <url-pattern>/inventory/*</url-pattern>
     </servlet-mapping>
     
-    <servlet>
-        <servlet-name>OrderServlet</servlet-name>
-        <servlet-class>com.mediflow.controller.order.OrderServlet</servlet-class>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>OrderServlet</servlet-name>
-        <url-pattern>/order</url-pattern>
-        <url-pattern>/order/*</url-pattern>
-    </servlet-mapping>
+
     
     <servlet>
         <servlet-name>EmployeeServlet</servlet-name>
@@ -124,6 +116,28 @@
         <servlet-name>ReportsServlet</servlet-name>
         <url-pattern>/reports</url-pattern>
         <url-pattern>/reports/*</url-pattern>
+    </servlet-mapping>
+    
+    <!-- ==================== 주문 관리 서블릿 ==================== -->
+    <servlet>
+        <servlet-name>OrderServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.order.OrderServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>OrderServlet</servlet-name>
+        <url-pattern>/order</url-pattern>
+        <url-pattern>/order/*</url-pattern>
+    </servlet-mapping>
+    
+    <!-- ==================== 공급업체 관리 서블릿 ==================== -->
+    <servlet>
+        <servlet-name>SupplierServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.supplier.SupplierServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SupplierServlet</servlet-name>
+        <url-pattern>/supplier</url-pattern>
+        <url-pattern>/supplier/*</url-pattern>
     </servlet-mapping>
     
     <!-- ==================== 테스트 서블릿 (수정됨) ==================== -->

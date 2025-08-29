@@ -1,14 +1,20 @@
 package com.mediflow.controller;
 
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import com.mediflow.util.SessionUtil;
 
 /**
  * 모든 서블릿의 기본 클래스 (Jakarta EE 9 + OpenJDK 21)
  */
 public abstract class BaseServlet extends HttpServlet {
+    
+    @Override
+    public void init() throws ServletException {
+        super.init();
+    }
     
     @Override
     protected final void doGet(HttpServletRequest request, HttpServletResponse response) 
@@ -34,11 +40,6 @@ public abstract class BaseServlet extends HttpServlet {
         
         // 권한 체크 (로그인 서블릿은 제외)
         if (!isLoginServlet()) {
-            if (!SessionUtil.isLoggedIn(request)) {
-                response.sendRedirect(request.getContextPath() + "/login?action=form");
-                return;
-            }
-            
             if (!hasPermission(request)) {
                 request.setAttribute("pageTitle", "접근 거부");
                 forwardToJSP(request, response, "/jsp/common/access-denied.jsp");

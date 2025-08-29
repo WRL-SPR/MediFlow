@@ -18,7 +18,26 @@ public class SupplierDAO {
      */
     public List<Supplier> getAllActiveSuppliers() throws SQLException {
         List<Supplier> suppliers = new ArrayList<>();
-        String sql = "SELECT * FROM suppliers WHERE is_active = 'Y' ORDER BY supplier_name";
+        String sql = "SELECT * FROM suppliers  ORDER BY supplier_name";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                suppliers.add(mapResultSetToSupplier(rs));
+            }
+        }
+        
+        return suppliers;
+    }
+
+    /**
+     * 모든 공급업체 조회 (활성/비활성 구분 없음)
+     */
+    public List<Supplier> getAllSuppliers() throws SQLException {
+        List<Supplier> suppliers = new ArrayList<>();
+        String sql = "SELECT * FROM suppliers ORDER BY supplier_name";
         
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
@@ -169,7 +188,7 @@ public class SupplierDAO {
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql, new String[]{"supplier_id"})) {
             
             int paramIndex = 1;
             pstmt.setString(paramIndex++, supplier.getSupplierCode());
@@ -184,6 +203,7 @@ public class SupplierDAO {
             pstmt.setInt(paramIndex++, supplier.getDeliveryDays());
             pstmt.setString(paramIndex++, supplier.getIsPreferred());
             pstmt.setString(paramIndex++, supplier.getIsActive());
+            
             pstmt.setString(paramIndex++, supplier.getNotes());
             pstmt.setDate(paramIndex++, new java.sql.Date(supplier.getCreatedDate().getTime()));
             pstmt.setDate(paramIndex++, new java.sql.Date(supplier.getUpdatedDate().getTime()));
@@ -256,9 +276,14 @@ public class SupplierDAO {
     }
     
     /**
-     * 공급업체 완전 삭제
+     * 공급업체 완전 삭제 (참조 무결성 체크 포함)
      */
     public boolean deleteSupplier(Long supplierId) throws SQLException {
+        // 먼저 참조 무결성 체크
+        if (hasReferencedOrders(supplierId)) {
+            return false; // 주문 데이터가 연결되어 있으면 삭제 불가
+        }
+        
         String sql = "DELETE FROM suppliers WHERE supplier_id = ?";
         
         try (Connection conn = DBUtil.getConnection();
@@ -268,6 +293,27 @@ public class SupplierDAO {
             
             return pstmt.executeUpdate() > 0;
         }
+    }
+    
+    /**
+     * 공급업체에 연결된 주문이 있는지 확인
+     */
+    private boolean hasReferencedOrders(Long supplierId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM orders WHERE supplier_id = ? AND is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setLong(1, supplierId);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        
+        return false;
     }
     
     /**
@@ -506,6 +552,7 @@ public class SupplierDAO {
         supplier.setDeliveryDays(rs.getInt("delivery_days"));
         supplier.setIsPreferred(rs.getString("is_preferred"));
         supplier.setIsActive(rs.getString("is_active"));
+        
         supplier.setNotes(rs.getString("notes"));
         supplier.setCreatedDate(rs.getDate("created_date"));
         supplier.setUpdatedDate(rs.getDate("updated_date"));

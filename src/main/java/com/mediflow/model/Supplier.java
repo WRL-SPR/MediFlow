@@ -27,6 +27,7 @@ public class Supplier {
     private Double discountRate;
     private String isPreferred;
     private String isActive;
+    private String status;  // 공급업체 상태 (ACTIVE, INACTIVE, SUSPENDED, BLACKLISTED)
     private Date contractStartDate;
     private Date contractEndDate;
     private String notes;
@@ -43,6 +44,7 @@ public class Supplier {
         this.supplierName = supplierName;
         this.supplierType = supplierType;
         this.isActive = "Y";
+        this.status = "ACTIVE";
         this.isPreferred = "N";
         this.creditRating = "B";
         this.paymentTerms = 30;
@@ -115,6 +117,9 @@ public class Supplier {
     public String getIsActive() { return isActive; }
     public void setIsActive(String isActive) { this.isActive = isActive; }
     
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    
     public Date getContractStartDate() { return contractStartDate; }
     public void setContractStartDate(Date contractStartDate) { this.contractStartDate = contractStartDate; }
     
@@ -166,6 +171,17 @@ public class Supplier {
             case "EQUIPMENT": return "장비";
             case "OTHER": return "기타";
             default: return supplierType;
+        }
+    }
+    
+    public String getStatusDisplay() {
+        if (status == null) return "";
+        switch (status) {
+            case "ACTIVE": return "활성";
+            case "INACTIVE": return "비활성";
+            case "SUSPENDED": return "일시정지";
+            case "BLACKLISTED": return "블랙리스트";
+            default: return status;
         }
     }
     

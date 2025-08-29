@@ -35,6 +35,24 @@ public class OrderItemDAO {
         return orderItems;
     }
     
+    public List<OrderItem> getAllOrderItems() throws SQLException {
+        List<OrderItem> orderItems = new ArrayList<>();
+        String sql = "SELECT * FROM order_items  ORDER BY order_id";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+                       
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    orderItems.add(mapResultSetToOrderItem(rs));
+                }
+            }
+        }
+        
+        return orderItems;
+    }
+    
     /**
      * 주문 항목 ID로 조회
      */
@@ -190,57 +208,57 @@ public class OrderItemDAO {
      * 주문 항목 등록
      */
     public Long createOrderItem(OrderItem orderItem) throws SQLException {
-        String sql = "INSERT INTO order_items (order_id, line_number, item_code, item_name, item_category, " +
-                    "item_description, manufacturer, model_number, batch_lot_number, expiry_date, unit_of_measure, " +
-                    "ordered_quantity, received_quantity, unit_price, discount_percent, discount_amount, " +
-                    "tax_percent, tax_amount, line_total, item_status, quality_status, storage_location, " +
-                    "storage_conditions, handling_instructions, regulatory_info, is_controlled_substance, " +
-                    "requires_prescription, is_hazardous, shelf_life_days, minimum_stock_level, maximum_stock_level, " +
-                    "reorder_point, item_notes, created_date, updated_date, created_by, updated_by) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO order_items (order_id, item_code, item_name, " +
+                    "ordered_quantity, unit_price, line_total) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql, new String[]{"order_item_id"})) {
             
             int paramIndex = 1;
             pstmt.setLong(paramIndex++, orderItem.getOrderId());
-            pstmt.setInt(paramIndex++, orderItem.getLineNumber());
+//            pstmt.setInt(paramIndex++, orderItem.getLineNumber());
             pstmt.setString(paramIndex++, orderItem.getItemCode());
             pstmt.setString(paramIndex++, orderItem.getItemName());
-            pstmt.setString(paramIndex++, orderItem.getItemCategory());
-            pstmt.setString(paramIndex++, orderItem.getItemDescription());
-            pstmt.setString(paramIndex++, orderItem.getManufacturer());
-            pstmt.setString(paramIndex++, orderItem.getModelNumber());
-            pstmt.setString(paramIndex++, orderItem.getBatchLotNumber());
-            pstmt.setDate(paramIndex++, orderItem.getExpiryDate() != null ? 
-                new java.sql.Date(orderItem.getExpiryDate().getTime()) : null);
-            pstmt.setString(paramIndex++, orderItem.getUnitOfMeasure());
+//            pstmt.setString(paramIndex++, orderItem.getItemCategory());
+//            pstmt.setString(paramIndex++, orderItem.getItemDescription());
+//            pstmt.setString(paramIndex++, orderItem.getManufacturer());
+//            pstmt.setString(paramIndex++, orderItem.getModelNumber());
+//            pstmt.setString(paramIndex++, orderItem.getBatchLotNumber());
+//            pstmt.setDate(paramIndex++, orderItem.getExpiryDate() != null ? 
+//                new java.sql.Date(orderItem.getExpiryDate().getTime()) : null);
+//            pstmt.setString(paramIndex++, orderItem.getUnitOfMeasure());
+            // ordered_quantity 설정 (이미 BigDecimal)
             pstmt.setBigDecimal(paramIndex++, orderItem.getOrderedQuantity());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getReceivedQuantity());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getReceivedQuantity());
             pstmt.setBigDecimal(paramIndex++, orderItem.getUnitPrice());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getDiscountPercent());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getDiscountAmount());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getTaxPercent());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getTaxAmount());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getLineTotal());
-            pstmt.setString(paramIndex++, orderItem.getItemStatus());
-            pstmt.setString(paramIndex++, orderItem.getQualityStatus());
-            pstmt.setString(paramIndex++, orderItem.getStorageLocation());
-            pstmt.setString(paramIndex++, orderItem.getStorageConditions());
-            pstmt.setString(paramIndex++, orderItem.getHandlingInstructions());
-            pstmt.setString(paramIndex++, orderItem.getRegulatoryInfo());
-            pstmt.setString(paramIndex++, orderItem.getIsControlledSubstance());
-            pstmt.setString(paramIndex++, orderItem.getRequiresPrescription());
-            pstmt.setString(paramIndex++, orderItem.getIsHazardous());
-            pstmt.setInt(paramIndex++, orderItem.getShelfLifeDays());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getMinimumStockLevel());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getMaximumStockLevel());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getReorderPoint());
-            pstmt.setString(paramIndex++, orderItem.getItemNotes());
-            pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getCreatedDate().getTime()));
-            pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getUpdatedDate().getTime()));
-            pstmt.setString(paramIndex++, orderItem.getCreatedBy());
-            pstmt.setString(paramIndex++, orderItem.getUpdatedBy());
+            
+            // line_total 계산 및 설정
+            java.math.BigDecimal lineTotal = orderItem.getUnitPrice().multiply(orderItem.getOrderedQuantity());
+            pstmt.setBigDecimal(paramIndex++, lineTotal);
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getDiscountPercent());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getDiscountAmount());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getTaxPercent());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getTaxAmount());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getLineTotal());
+//            pstmt.setString(paramIndex++, orderItem.getItemStatus());
+//            pstmt.setString(paramIndex++, orderItem.getQualityStatus());
+//            pstmt.setString(paramIndex++, orderItem.getStorageLocation());
+//            pstmt.setString(paramIndex++, orderItem.getStorageConditions());
+//            pstmt.setString(paramIndex++, orderItem.getHandlingInstructions());
+//            pstmt.setString(paramIndex++, orderItem.getRegulatoryInfo());
+//            pstmt.setString(paramIndex++, orderItem.getIsControlledSubstance());
+//            pstmt.setString(paramIndex++, orderItem.getRequiresPrescription());
+//            pstmt.setString(paramIndex++, orderItem.getIsHazardous());
+//            pstmt.setInt(paramIndex++, orderItem.getShelfLifeDays());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getMinimumStockLevel());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getMaximumStockLevel());
+//            pstmt.setBigDecimal(paramIndex++, orderItem.getReorderPoint());
+//            pstmt.setString(paramIndex++, orderItem.getItemNotes());
+//            pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getCreatedDate().getTime()));
+//            pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getUpdatedDate().getTime()));
+//            pstmt.setString(paramIndex++, orderItem.getCreatedBy());
+//            pstmt.setString(paramIndex++, orderItem.getUpdatedBy());
             
             int affectedRows = pstmt.executeUpdate();
             if (affectedRows == 0) {
@@ -451,36 +469,37 @@ public class OrderItemDAO {
         orderItem.setItemCategory(rs.getString("item_category"));
         orderItem.setItemDescription(rs.getString("item_description"));
         orderItem.setManufacturer(rs.getString("manufacturer"));
-        orderItem.setModelNumber(rs.getString("model_number"));
-        orderItem.setBatchLotNumber(rs.getString("batch_lot_number"));
-        orderItem.setExpiryDate(rs.getDate("expiry_date"));
+//        orderItem.setModelNumber(rs.getString("model_number"));
+//        orderItem.setBatchLotNumber(rs.getString("batch_lot_number"));
+//        orderItem.setExpiryDate(rs.getDate("expiry_date"));
         orderItem.setUnitOfMeasure(rs.getString("unit_of_measure"));
         orderItem.setOrderedQuantity(rs.getBigDecimal("ordered_quantity"));
-        orderItem.setReceivedQuantity(rs.getBigDecimal("received_quantity"));
+//        orderItem.setReceivedQuantity(rs.getBigDecimal("received_quantity"));
         orderItem.setUnitPrice(rs.getBigDecimal("unit_price"));
-        orderItem.setDiscountPercent(rs.getBigDecimal("discount_percent"));
-        orderItem.setDiscountAmount(rs.getBigDecimal("discount_amount"));
-        orderItem.setTaxPercent(rs.getBigDecimal("tax_percent"));
-        orderItem.setTaxAmount(rs.getBigDecimal("tax_amount"));
+//        orderItem.setDiscountPercent(rs.getBigDecimal("discount_percent"));
+//        orderItem.setDiscountAmount(rs.getBigDecimal("discount_amount"));
+//        orderItem.setTaxPercent(rs.getBigDecimal("tax_percent"));
+//        orderItem.setTaxAmount(rs.getBigDecimal("tax_amount"));
         orderItem.setLineTotal(rs.getBigDecimal("line_total"));
         orderItem.setItemStatus(rs.getString("item_status"));
-        orderItem.setQualityStatus(rs.getString("quality_status"));
-        orderItem.setStorageLocation(rs.getString("storage_location"));
-        orderItem.setStorageConditions(rs.getString("storage_conditions"));
-        orderItem.setHandlingInstructions(rs.getString("handling_instructions"));
-        orderItem.setRegulatoryInfo(rs.getString("regulatory_info"));
-        orderItem.setIsControlledSubstance(rs.getString("is_controlled_substance"));
-        orderItem.setRequiresPrescription(rs.getString("requires_prescription"));
-        orderItem.setIsHazardous(rs.getString("is_hazardous"));
-        orderItem.setShelfLifeDays(rs.getInt("shelf_life_days"));
-        orderItem.setMinimumStockLevel(rs.getBigDecimal("minimum_stock_level"));
-        orderItem.setMaximumStockLevel(rs.getBigDecimal("maximum_stock_level"));
-        orderItem.setReorderPoint(rs.getBigDecimal("reorder_point"));
+//        orderItem.setQualityStatus(rs.getString("quality_status"));
+//        orderItem.setStorageLocation(rs.getString("storage_location"));
+//        orderItem.setStorageConditions(rs.getString("storage_conditions"));
+//        orderItem.setHandlingInstructions(rs.getString("handling_instructions"));
+//        orderItem.setRegulatoryInfo(rs.getString("regulatory_info"));
+//        orderItem.setIsControlledSubstance(rs.getString("is_controlled_substance"));
+//        orderItem.setRequiresPrescription(rs.getString("requires_prescription"));
+//        orderItem.setIsHazardous(rs.getString("is_hazardous"));
+//        orderItem.setShelfLifeDays(rs.getInt("shelf_life_days"));
+//        orderItem.setMinimumStockLevel(rs.getBigDecimal("minimum_stock_level"));
+//        orderItem.setMaximumStockLevel(rs.getBigDecimal("maximum_stock_level"));
+//        orderItem.setReorderPoint(rs.getBigDecimal("reorder_point"));
         orderItem.setItemNotes(rs.getString("item_notes"));
+//        orderItem.setQuantity(rs.getString("quantity"));
         orderItem.setCreatedDate(rs.getDate("created_date"));
-        orderItem.setUpdatedDate(rs.getDate("updated_date"));
-        orderItem.setCreatedBy(rs.getString("created_by"));
-        orderItem.setUpdatedBy(rs.getString("updated_by"));
+//        orderItem.setUpdatedDate(rs.getDate("updated_date"));
+//        orderItem.setCreatedBy(rs.getString("created_by"));
+//        orderItem.setUpdatedBy(rs.getString("updated_by"));
         
         return orderItem;
     }

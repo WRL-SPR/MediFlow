@@ -677,6 +677,26 @@ UNION ALL
 SELECT 'order_items', COUNT(*) FROM order_items
 ORDER BY table_name;
 
+-- ========================================
+-- 10단계: 누락된 컬럼 추가
+-- ========================================
+
+-- orders 테이블에 누락된 컬럼 추가
+ALTER TABLE orders ADD (
+    supplier_code VARCHAR2(50),
+    order_notes VARCHAR2(1000)
+);
+
+-- order_items 테이블에 누락된 컬럼 추가
+ALTER TABLE order_items ADD (
+    quantity VARCHAR2(100)  -- 수량 (문자열로 저장, 다양한 단위 지원)
+);
+
+-- suppliers 테이블에 누락된 컬럼 추가
+ALTER TABLE suppliers ADD (
+    status VARCHAR2(20) DEFAULT 'ACTIVE'  -- 공급업체 상태
+);
+
 -- 최종 커밋
 COMMIT;
 

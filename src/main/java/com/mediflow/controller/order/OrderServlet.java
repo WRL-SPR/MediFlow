@@ -1,253 +1,532 @@
 // /src/main/java/com/mediflow/controller/order/OrderServlet.java
 package com.mediflow.controller.order;
 
-import com.mediflow.util.SessionUtil;
-import com.mediflow.model.User;
+import com.mediflow.controller.BaseServlet;
+import com.mediflow.dao.DepartmentDAO;
+import com.mediflow.dao.EmployeeDAO;
+import com.mediflow.dao.OrderDAO;
+import com.mediflow.dao.OrderItemDAO;
+import com.mediflow.dao.SupplierDAO;
+
+import com.mediflow.model.Order;
+import com.mediflow.model.OrderItem;
+import com.mediflow.model.Supplier;
+import com.mediflow.model.Department;
+import com.mediflow.model.Employee;
+import com.mediflow.model.Item;
+
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.*;
+import java.net.URLEncoder;
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.List;
+import java.math.BigDecimal;
 
-public class OrderServlet extends HttpServlet {
-    private static final long serialVersionUID = 1L;
+public class OrderServlet extends BaseServlet {
+    private OrderDAO orderDAO;
+    private OrderItemDAO orderItemDAO;
+    private SupplierDAO supplierDAO;
+    private DepartmentDAO departmentDAO;
+    private EmployeeDAO employeeDAO;
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        
-        // 임시로 로그인 체크 비활성화 (테스트용)
-        User loggedInUser = SessionUtil.getLoggedInUser(req);
-        if (loggedInUser == null) {
-            // 로그인하지 않은 사용자도 접근 허용 (테스트용)
-            System.out.println("[OrderServlet] 비로그인 사용자 접근 허용 (테스트용)");
-        } else {
-            System.out.println("[OrderServlet] 로그인 사용자 접근: " + loggedInUser.getUsername());
-        }
-
-        String action = req.getParameter("action");
-        System.out.println("[OrderServlet] 주문관리 접근 - User: " + loggedInUser.getUsername() + ", Action: " + action);
-        
-        req.setAttribute("currentUser", loggedInUser);
-        
-        switch (action != null ? action : "") {
-            case "list" -> handleOrderList(req, resp);
-            case "pending" -> handlePendingOrders(req, resp);
-            case "create" -> handleCreateOrder(req, resp);
-            default -> handleMain(req, resp);
-        }
+    public void init() throws ServletException {
+        super.init();
+        this.orderDAO = new OrderDAO();
+        this.orderItemDAO = new OrderItemDAO();
+        this.supplierDAO = new SupplierDAO();
+        this.departmentDAO = new DepartmentDAO();
+        this.employeeDAO = new EmployeeDAO();
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        doGet(req, resp);
-    }
-    
-    private void handleMain(HttpServletRequest req, HttpServletResponse resp) 
-            throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createOrderMainPage(req));
-    }
-    
-    private void handleOrderList(HttpServletRequest req, HttpServletResponse resp) 
-            throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("주문 목록", "전체 주문 내역을 조회합니다.", req.getContextPath()));
-    }
-    
-    private void handlePendingOrders(HttpServletRequest req, HttpServletResponse resp) 
-            throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("승인 대기 주문", "승인이 필요한 주문들을 관리합니다.", req.getContextPath()));
-    }
-    
-    private void handleCreateOrder(HttpServletRequest req, HttpServletResponse resp) 
-            throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("주문 생성", "새로운 주문을 생성합니다.", req.getContextPath()));
-    }
-    
-    private String createOrderMainPage(HttpServletRequest req) {
-        String contextPath = req.getContextPath();
-        User user = (User) req.getAttribute("currentUser");
+    protected void handleGet(HttpServletRequest req, HttpServletResponse resp, String action) throws Exception {
+        // 로그인 체크는 BaseServlet에서 처리됨
         
-        return String.format("""
-            <!DOCTYPE html>
-            <html lang="ko">
-            <head>
-                <meta charset="UTF-8">
-                <title>주문관리 | MediFlow</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-                <style>
-                    .stat-card { 
-                        background: linear-gradient(135deg, #e67e22 0%%, #f39c12 100%%); 
-                        color: white; 
-                        border-radius: 15px; 
-                        padding: 1.5rem; 
-                        margin-bottom: 1rem; 
-                        box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
-                    }
-                    .stat-number { font-size: 2rem; font-weight: bold; }
-                    .quick-action { 
-                        border: 2px solid #f39c12; 
-                        border-radius: 10px; 
-                        padding: 1rem; 
-                        text-decoration: none; 
-                        color: #f39c12; 
-                        display: block; 
-                        transition: all 0.3s; 
-                        margin-bottom: 1rem;
-                    }
-                    .quick-action:hover { 
-                        background: #f39c12; 
-                        color: white; 
-                        text-decoration: none; 
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="container mt-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h1><i class="fas fa-shopping-cart text-warning me-2"></i>주문 관리 시스템</h1>
-                        <div>
-                            <span class="badge bg-warning text-dark">%s님 로그인됨</span>
-                            <a href="%s/dashboard" class="btn btn-outline-primary ms-2">대시보드</a>
-                        </div>
-                    </div>
+        switch (action) {
+            case "list":
+                handleOrderList(req, resp);
+                break;
+            case "form":
+                handleOrderForm(req, resp);
+                break;
+            case "view":
+                handleOrderView(req, resp);
+                break;
+            case "edit":
+                handleOrderEdit(req, resp);
+                break;
+            case "delete":
+                handleOrderDelete(req, resp);
+                break;
+            case "pending":
+                handlePendingOrders(req, resp);
+                break;
+            case "urgent":
+                handleUrgentOrders(req, resp);
+                break;
+            default:
+                handleOrderMain(req, resp);
+                break;
+        }
+    }
+
+    @Override
+    protected void handlePost(HttpServletRequest req, HttpServletResponse resp, String action) throws Exception {
+        switch (action) {
+            case "save":
+                handleOrderSave(req, resp);
+                break;
+            case "update-status":
+                handleOrderStatusUpdate(req, resp);
+                break;
+            default:
+                setErrorMessage(req, "잘못된 요청입니다.");
+                redirectTo(resp, req.getContextPath() + "/order?action=list");
+                break;
+        }
+    }
+
+    /**
+     * 주문 관리 메인 페이지
+     */
+    private void handleOrderMain(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        try {
+            int totalOrderCount = orderDAO.getOrderCount();
+            int pendingOrderCount = orderDAO.getOrdersByStatus("PENDING").size();
+            int urgentOrderCount = orderDAO.getUrgentOrders().size();
+            
+            req.setAttribute("totalOrderCount", totalOrderCount);
+            req.setAttribute("pendingOrderCount", pendingOrderCount);
+            req.setAttribute("urgentOrderCount", urgentOrderCount);
+            
+            forwardToJSP(req, resp, "/jsp/order/order-main.jsp");
+        } catch (SQLException e) {
+            setErrorMessage(req, "주문 통계 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-main.jsp");
+        }
+    }
+
+    /**
+     * 주문 목록 조회
+     */
+    private void handleOrderList(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        try {
+            System.out.println("=== OrderServlet.handleOrderList() 시작 ===");
+            
+            List<Order> orderList = orderDAO.getAllActiveOrders();
+            System.out.println("OrderDAO에서 가져온 주문 수: " + (orderList != null ? orderList.size() : "null"));
+            
+            req.setAttribute("orderList", orderList);
+            System.out.println("request에 orderList 속성 설정 완료");
+            
+            forwardToJSP(req, resp, "/jsp/order/order-list.jsp");
+            System.out.println("=== OrderServlet.handleOrderList() 완료 ===");
+        } catch (SQLException e) {
+            System.err.println("주문 목록 조회 중 SQL 오류: " + e.getMessage());
+            setErrorMessage(req, "주문 목록 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-list.jsp");
+        } catch (Exception e) {
+            System.err.println("주문 목록 조회 중 일반 오류: " + e.getMessage());
+            setErrorMessage(req, "주문 목록 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-list.jsp");
+        }
+    }
+
+    /**
+     * 주문 등록/수정 폼
+     */
+    private void handleOrderForm(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        try {
+            // 공급업체 목록 로드
+            List<Supplier> suppliers = supplierDAO.getAllActiveSuppliers();
+            req.setAttribute("suppliers", suppliers);
+            
+            // 부서 목록 로드
+            List<Department> departments = departmentDAO.getAllDepartments();
+            req.setAttribute("departments", departments);
+            
+            // 직원 목록 로드
+            List<Employee> employees = employeeDAO.getAllActiveEmployees();
+            req.setAttribute("employees", employees);
+            
+            List<Item> allItems = orderDAO.getAllitems();
+            req.setAttribute("allItems", allItems);
+            
+            
+            // 수정인 경우 기존 주문 정보 로드
+            String orderIdParam = req.getParameter("id");
+            if (orderIdParam != null && !orderIdParam.isEmpty()) {
+                Long orderId = Long.parseLong(orderIdParam);
+                Order order = orderDAO.getOrderById(orderId);
+                if (order != null) {
+                    req.setAttribute("order", order);
                     
-                    <!-- 통계 카드 -->
-                    <div class="row mb-4">
-                        <div class="col-md-3">
-                            <div class="stat-card text-center">
-                                <div class="stat-number">23</div>
-                                <div>이번 달 주문</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card text-center">
-                                <div class="stat-number">7</div>
-                                <div>승인 대기</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card text-center">
-                                <div class="stat-number">16</div>
-                                <div>배송 중</div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="stat-card text-center">
-                                <div class="stat-number">89</div>
-                                <div>완료된 주문</div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 빠른 액션 -->
-                    <div class="row mb-4">
-                        <div class="col-md-3">
-                            <a href="%s/order?action=create" class="quick-action text-center">
-                                <i class="fas fa-plus-circle d-block mb-2" style="font-size: 2rem;"></i>
-                                새 주문 생성
-                            </a>
-                        </div>
-                        <div class="col-md-3">
-                            <a href="%s/order?action=list" class="quick-action text-center">
-                                <i class="fas fa-list d-block mb-2" style="font-size: 2rem;"></i>
-                                주문 목록
-                            </a>
-                        </div>
-                        <div class="col-md-3">
-                            <a href="%s/order?action=pending" class="quick-action text-center">
-                                <i class="fas fa-clock d-block mb-2" style="font-size: 2rem;"></i>
-                                승인 대기
-                            </a>
-                        </div>
-                        <div class="col-md-3">
-                            <a href="%s/reports" class="quick-action text-center">
-                                <i class="fas fa-chart-line d-block mb-2" style="font-size: 2rem;"></i>
-                                주문 통계
-                            </a>
-                        </div>
-                    </div>
-                    
-                    <!-- 최근 주문 -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5><i class="fas fa-shopping-cart me-2"></i>최근 주문 현황</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
-                                        <i class="fas fa-clock text-warning me-2"></i>
-                                        <div class="flex-grow-1">
-                                            <strong>의료용 장갑 주문</strong>
-                                            <div class="small text-muted">승인 대기중</div>
-                                        </div>
-                                        <span class="badge bg-warning">대기</span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="d-flex align-items-center mb-2 p-2 bg-light rounded">
-                                        <i class="fas fa-check-circle text-success me-2"></i>
-                                        <div class="flex-grow-1">
-                                            <strong>소독제 주문</strong>
-                                            <div class="small text-muted">배송 완료</div>
-                                        </div>
-                                        <span class="badge bg-success">완료</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="text-center mt-3">
-                                <p class="text-muted">
-                                    <i class="fas fa-info-circle me-1"></i>
-                                    주문관리 시스템은 <strong>팀원C</strong>가 개발 중입니다.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </body>
-            </html>
-            """, 
-            user.getDisplayName(), contextPath, contextPath, contextPath, contextPath, contextPath);
+                    // 주문 항목도 로드
+                    List<OrderItem> orderItems = orderItemDAO.getOrderItemsByOrderId(orderId);
+                    req.setAttribute("orderItems", orderItems);
+                }
+            }
+            
+            forwardToJSP(req, resp, "/jsp/order/order-form.jsp");
+        } catch (SQLException e) {
+            setErrorMessage(req, "주문 폼 로드 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-form.jsp");
+        }
+    }
+
+    /**
+     * 주문 상세 조회
+     */
+    private void handleOrderView(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        String orderIdParam = req.getParameter("id");
+        if (orderIdParam == null || orderIdParam.isEmpty()) {
+            setErrorMessage(req, "주문 ID가 필요합니다.");
+            redirectTo(resp, req.getContextPath() + "/order?action=list");
+            return;
+        }
+
+        try {
+            Long orderId = Long.parseLong(orderIdParam);
+            Order order = orderDAO.getOrderById(orderId);
+            
+            if (order == null) {
+                setErrorMessage(req, "주문을 찾을 수 없습니다.");
+                redirectTo(resp, req.getContextPath() + "/order?action=list");
+                return;
+            }
+
+            // 주문 항목 로드
+            List<OrderItem> orderItems = orderItemDAO.getOrderItemsByOrderId(orderId);
+            
+            // 공급업체 정보 로드
+            Supplier supplier = supplierDAO.getSupplierById(order.getSupplierId());
+            
+            req.setAttribute("order", order);
+            req.setAttribute("orderItems", orderItems);
+            req.setAttribute("supplier", supplier);
+            
+            forwardToJSP(req, resp, "/jsp/order/order-detail.jsp");
+        } catch (SQLException e) {
+            setErrorMessage(req, "주문 상세 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            redirectTo(resp, req.getContextPath() + "/order?action=list");
+        }
+    }
+
+    /**
+     * 주문 수정
+     */
+    private void handleOrderEdit(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        handleOrderForm(req, resp); // 폼과 동일한 로직
+    }
+
+    /**
+     * 주문 삭제
+     */
+    private void handleOrderDelete(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        String message;
+        try {
+            Long orderId = Long.parseLong(req.getParameter("id"));
+            boolean isDeleted = orderDAO.deleteOrder(orderId);
+            
+            if (isDeleted) {
+                message = "successMessage=" + URLEncoder.encode("주문이 성공적으로 삭제되었습니다.", "UTF-8");
+            } else {
+                message = "errorMessage=" + URLEncoder.encode("주문 삭제에 실패했습니다.", "UTF-8");
+            }
+        } catch (Exception e) {
+            message = "errorMessage=" + URLEncoder.encode("주문 삭제 중 오류가 발생했습니다: " + e.getMessage(), "UTF-8");
+            e.printStackTrace();
+        }
+        
+        redirectTo(resp, req.getContextPath() + "/order?action=list&" + message);
+    }
+
+    /**
+     * 승인 대기 주문 목록
+     */
+    private void handlePendingOrders(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        try {
+            List<Order> pendingOrderList = orderDAO.getOrdersByStatus("PENDING");
+            req.setAttribute("pendingOrderList", pendingOrderList);
+            forwardToJSP(req, resp, "/jsp/order/order-pending.jsp");
+        } catch (SQLException e) {
+            setErrorMessage(req, "승인 대기 주문 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-pending.jsp");
+        }
+    }
+
+    /**
+     * 긴급 주문 목록
+     */
+    private void handleUrgentOrders(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        try {
+            List<Order> urgentOrderList = orderDAO.getUrgentOrders();
+            req.setAttribute("urgentOrderList", urgentOrderList);
+            forwardToJSP(req, resp, "/jsp/order/order-urgent.jsp");
+        } catch (SQLException e) {
+            setErrorMessage(req, "긴급 주문 조회 중 오류가 발생했습니다.");
+            e.printStackTrace();
+            forwardToJSP(req, resp, "/jsp/order/order-urgent.jsp");
+        }
+    }
+
+    /**
+     * 주문 저장 (등록/수정)
+     */
+    private void handleOrderSave(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        String message;
+        try {
+            String orderIdParam = req.getParameter("orderId");
+            Long orderId = null;
+            
+            if (orderIdParam != null && !orderIdParam.isEmpty()) {
+                orderId = Long.parseLong(orderIdParam);
+            }
+
+            Order order = createOrderFromRequest(req);
+            
+            if (orderId != null) {
+                // 수정
+                order.setOrderId(orderId);
+                order.setUpdatedDate(new Date());
+                orderDAO.updateOrder(order);
+                
+                // 기존 주문 항목 삭제 후 새로 저장
+                orderItemDAO.deleteOrderItemsByOrderId(orderId);
+                saveOrderItems(req, orderId);
+                
+                // 주문 총액 계산 및 업데이트
+                calculateAndUpdateOrderTotal(orderId);
+                
+                message = "successMessage=" + URLEncoder.encode("주문이 성공적으로 수정되었습니다.", "UTF-8");
+            } else {
+                // 등록
+                order.setCreatedDate(new Date());
+                order.setUpdatedDate(new Date());
+                orderId = orderDAO.createOrder(order);
+                
+                
+                // 주문 항목 저장
+                saveOrderItems(req, orderId);
+                
+                // 주문 총액 계산 및 업데이트
+                calculateAndUpdateOrderTotal(orderId);
+                
+                message = "successMessage=" + URLEncoder.encode("주문이 성공적으로 등록되었습니다.", "UTF-8");
+            }
+        } catch (Exception e) {
+            message = "errorMessage=" + URLEncoder.encode("주문 저장 중 오류가 발생했습니다: " + e.getMessage(), "UTF-8");
+            e.printStackTrace();
+        }
+
+        redirectTo(resp, req.getContextPath() + "/order?action=list&" + message);
+    }
+
+    /**
+     * 주문 상태 업데이트
+     */
+    private void handleOrderStatusUpdate(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+        String message;
+        try {
+            Long orderId = Long.parseLong(req.getParameter("orderId"));
+            String newStatus = req.getParameter("newStatus");
+            
+            boolean isUpdated = orderDAO.updateOrderStatus(orderId, newStatus);
+            
+            if (isUpdated) {
+                message = "successMessage=" + URLEncoder.encode("주문 상태가 성공적으로 업데이트되었습니다.", "UTF-8");
+            } else {
+                message = "errorMessage=" + URLEncoder.encode("주문 상태 업데이트에 실패했습니다.", "UTF-8");
+            }
+        } catch (Exception e) {
+            message = "errorMessage=" + URLEncoder.encode("주문 상태 업데이트 중 오류가 발생했습니다: " + e.getMessage(), "UTF-8");
+            e.printStackTrace();
+        }
+
+        redirectTo(resp, req.getContextPath() + "/order?action=list&" + message);
+    }
+
+    /**
+     * 요청 파라미터로부터 Order 객체 생성
+     */
+    private Order createOrderFromRequest(HttpServletRequest req) {
+        Order order = new Order();
+        
+        // 기본 정보
+        order.setOrderNumber(generateOrderNumber());
+        order.setSupplierId(parseLong(req.getParameter("supplierId")));
+        order.setDepartmentId(parseLong(req.getParameter("departmentId")));
+        order.setEmployeeId(parseLong(req.getParameter("orderedBy")));
+        
+        // 날짜 정보
+        order.setOrderDate(parseDate(req.getParameter("orderDate")));
+        order.setRequiredDate(parseDate(req.getParameter("requiredDate")));
+        order.setPromisedDate(parseDate(req.getParameter("promisedDate")));
+        
+        // 주문 정보
+        order.setOrderStatus(req.getParameter("orderStatus"));
+        order.setOrderType(req.getParameter("orderType"));
+        order.setPriority(req.getParameter("priority"));
+        
+        // 금액 정보
+        order.setSubtotalAmount(parseBigDecimal(req.getParameter("subtotalAmount")));
+        order.setTaxAmount(parseBigDecimal(req.getParameter("taxAmount")));
+        order.setDiscountAmount(parseBigDecimal(req.getParameter("discountAmount")));
+        order.setTotalAmount(parseBigDecimal(req.getParameter("totalAmount")));
+        
+        // 기타 정보
+        order.setCurrency(req.getParameter("currency"));
+        order.setPaymentMethod(req.getParameter("paymentMethod"));
+        order.setPaymentStatus(req.getParameter("paymentStatus"));
+        order.setDeliveryAddress(req.getParameter("deliveryAddress"));
+        order.setSpecialInstructions(req.getParameter("specialInstructions"));
+        order.setInternalNotes(req.getParameter("internalNotes"));
+        order.setIsUrgent(req.getParameter("isUrgent"));
+        order.setIsActive("Y");
+        
+        // 생성자 정보
+        order.setCreatedBy("SYSTEM");
+        order.setUpdatedBy("SYSTEM");
+        
+        return order;
+    }
+    private OrderItem createOrderItemFromRequest(HttpServletRequest req) {
+        OrderItem orderItem = new OrderItem();
+        
+        // 기본 정보
+        orderItem.setOrderId(parseLong(req.getParameter("orderId")));
+        orderItem.setItemCode(req.getParameter("itemCode"));
+        orderItem.setItemName(req.getParameter("itemName"));
+        
+        // 수량 및 가격 정보
+        orderItem.setOrderedQuantity(parseBigDecimal(req.getParameter("quantity")));
+        orderItem.setUnitPrice(parseBigDecimal(req.getParameter("unitPrice")));
+        
+        // 상태 정보
+//        orderItem.setItemStatus("ACTIVE");
+        
+        // 생성자 정보
+        orderItem.setCreatedBy("SYSTEM");
+        orderItem.setUpdatedBy("SYSTEM");
+        
+        return orderItem;
+    }
+
+    /**
+     * 주문 번호 생성
+     */
+    private String generateOrderNumber() {
+        java.util.Date now = new java.util.Date();
+        java.text.SimpleDateFormat formatter = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss");
+        return "ORD-" + formatter.format(now);
+    }
+
+    /**
+     * 유틸리티 메서드들
+     */
+    private Long parseLong(String value) {
+        try {
+            return value != null && !value.trim().isEmpty() ? Long.parseLong(value.trim()) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private java.util.Date parseDate(String value) {
+        try {
+            if (value != null && !value.trim().isEmpty()) {
+                java.text.SimpleDateFormat formatter = new java.text.SimpleDateFormat("yyyy-MM-dd");
+                return formatter.parse(value.trim());
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private java.math.BigDecimal parseBigDecimal(String value) {
+        try {
+            return value != null && !value.trim().isEmpty() ? 
+                   new java.math.BigDecimal(value.trim()) : java.math.BigDecimal.ZERO;
+        } catch (NumberFormatException e) {
+            return java.math.BigDecimal.ZERO;
+        }
     }
     
-    private String createSimplePage(String title, String description, String contextPath) {
-        return String.format("""
-            <!DOCTYPE html>
-            <html lang="ko">
-            <head>
-                <meta charset="UTF-8">
-                <title>%s | MediFlow</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-            </head>
-            <body>
-                <div class="container mt-5">
-                    <div class="card">
-                        <div class="card-header bg-warning text-dark">
-                            <h4><i class="fas fa-shopping-cart me-2"></i>%s</h4>
-                        </div>
-                        <div class="card-body text-center py-5">
-                            <i class="fas fa-cogs text-muted mb-3" style="font-size: 3rem;"></i>
-                            <h5>기능 개발 중</h5>
-                            <p class="text-muted">%s</p>
-                            <div class="mt-4">
-                                <a href="%s/order" class="btn btn-warning me-2">주문관리 메인</a>
-                                <a href="%s/dashboard" class="btn btn-outline-primary">대시보드</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </body>
-            </html>
-            """, title, title, description, contextPath, contextPath);
+    /**
+     * 주문 항목들을 저장
+     */
+    private void saveOrderItems(HttpServletRequest req, Long orderId) throws Exception {
+        // 폼에서 전송된 품목 데이터 파싱
+        String[] itemCodes = req.getParameterValues("itemCode");
+        String[] itemNames = req.getParameterValues("itemName");
+        String[] quantities = req.getParameterValues("quantity");
+        String[] unitPrices = req.getParameterValues("unitPrice");
+        
+        if (itemCodes != null && quantities != null && unitPrices != null) {
+            for (int i = 0; i < itemCodes.length; i++) {
+                if (itemCodes[i] != null && !itemCodes[i].isEmpty() && 
+                    quantities[i] != null && !quantities[i].isEmpty() && 
+                    unitPrices[i] != null && !unitPrices[i].isEmpty()) {
+                    
+                    OrderItem orderItem = new OrderItem();
+                    orderItem.setOrderId(orderId);
+                    // itemId는 OrderItem에 저장하지 않음 (OrderItem은 주문 항목이므로)
+                    orderItem.setItemCode(itemCodes[i]);
+                    orderItem.setItemName(itemNames[i]);
+                    orderItem.setOrderedQuantity(parseBigDecimal(quantities[i])); // BigDecimal로 저장
+                    orderItem.setUnitPrice(parseBigDecimal(unitPrices[i]));
+//                    orderItem.setItemStatus("ACTIVE");
+                    orderItem.setCreatedDate(new Date());
+//                    orderItem.setUpdatedDate(new Date());
+//                    orderItem.setCreatedBy("SYSTEM");
+//                    orderItem.setUpdatedBy("SYSTEM");
+                    
+                    orderItemDAO.createOrderItem(orderItem);
+                }
+            }
+        }
+    }
+    
+    /**
+     * 주문 총액 계산 및 업데이트
+     */
+    private void calculateAndUpdateOrderTotal(Long orderId) throws Exception {
+        try {
+            // 주문 항목들 조회
+            List<OrderItem> orderItems = orderItemDAO.getOrderItemsByOrderId(orderId);
+            
+            // 총액 계산
+            java.math.BigDecimal totalAmount = java.math.BigDecimal.ZERO;
+            for (OrderItem item : orderItems) {
+                if (item.getUnitPrice() != null && item.getOrderedQuantity() != null) {
+                    java.math.BigDecimal itemTotal = item.getUnitPrice().multiply(item.getOrderedQuantity());
+                    totalAmount = totalAmount.add(itemTotal);
+                }
+            }
+            
+            // 주문 총액 업데이트
+            Order order = orderDAO.getOrderById(orderId);
+            if (order != null) {
+                order.setTotalAmount(totalAmount);
+                order.setSubtotalAmount(totalAmount); // 부가세, 할인 등이 없으므로 subtotal도 동일
+                order.setUpdatedDate(new Date());
+                orderDAO.updateOrder(order);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("주문 총액 계산 중 오류 발생: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

@@ -41,6 +41,7 @@ public class OrderItem {
     private BigDecimal maximumStockLevel;
     private BigDecimal reorderPoint;
     private String itemNotes;
+    private String quantity;  // 수량 (문자열로 저장, 다양한 단위 지원)
     private Date createdDate;
     private Date updatedDate;
     private String createdBy;
@@ -103,6 +104,8 @@ public class OrderItem {
     // Getters and Setters
     public Long getOrderItemId() { return orderItemId; }
     public void setOrderItemId(Long orderItemId) { this.orderItemId = orderItemId; }
+    
+    public Long getItemId() { return orderItemId; } // getItemId()는 getOrderItemId()와 동일
     
     public Long getOrderId() { return orderId; }
     public void setOrderId(Long orderId) { this.orderId = orderId; }
@@ -202,6 +205,9 @@ public class OrderItem {
     
     public String getItemNotes() { return itemNotes; }
     public void setItemNotes(String itemNotes) { this.itemNotes = itemNotes; }
+    
+    public String getQuantity() { return quantity; }
+    public void setQuantity(String quantity) { this.quantity = quantity; }
     
     public Date getCreatedDate() { return createdDate; }
     public void setCreatedDate(Date createdDate) { this.createdDate = createdDate; }
