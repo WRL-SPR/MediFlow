@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- MediFlow 데이터베이스 연결 풀 설정 -->
+    
+    <!-- Oracle 데이터베이스 연결 풀 -->
+    <Resource name="jdbc/mediflow" 
+              auth="Container" 
+              type="jakarta.sql.DataSource"
+              maxTotal="20" 
+              maxIdle="10" 
+              maxWaitMillis="10000"
+              username="project2_2504_team1" 
+              password="1234" 
+              driverClassName="oracle.jdbc.driver.OracleDriver"
+              url="jdbc:oracle:thin:@1.220.247.78:1522:ORCL"
+              validationQuery="SELECT 1 FROM DUAL"
+              testOnBorrow="true"
+              testOnReturn="false"
+              testWhileIdle="true"
+              timeBetweenEvictionRunsMillis="30000"
+              minEvictableIdleTimeMillis="60000"
+              removeAbandonedOnBorrow="true"
+              removeAbandonedTimeout="300"
+              logAbandoned="true"
+              jmxEnabled="true" />
+              
+    <!-- 연결 풀 모니터링 설정 -->
+    <Resource name="jdbc/mediflow/monitor" 
+              auth="Container" 
+              type="jakarta.sql.DataSource"
+              maxTotal="5" 
+              maxIdle="2" 
+              maxWaitMillis="5000"
+              username="project2_2504_team1" 
+              password="1234" 
+              driverClassName="oracle.jdbc.driver.OracleDriver"
+              url="jdbc:oracle:thin:@1.220.247.78:1522:ORCL"
+              validationQuery="SELECT 1 FROM DUAL"
+              testOnBorrow="true"
+              testWhileIdle="true"
+              timeBetweenEvictionRunsMillis="60000"
+              minEvictableIdleTimeMillis="120000" />
+</Context>

@@ -7,6 +7,8 @@ import com.mediflow.util.DBUtil;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * 부서 데이터 접근 객체
@@ -230,6 +232,106 @@ public class DepartmentDAO {
         }
         
         return 0;
+    }
+    
+    public void debugDepartmentTable() throws SQLException {
+        // 디버그용 메서드 - 테이블 구조 출력
+        String sql = "SELECT * FROM departments ORDER BY department_id";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            System.out.println("=== Department Table Debug ===");
+            while (rs.next()) {
+                System.out.println("ID: " + rs.getLong("department_id") + 
+                                 ", Code: " + rs.getString("dept_code") + 
+                                 ", Name: " + rs.getString("dept_name"));
+            }
+        }
+    }
+    
+    // 누락된 메서드들 추가
+    public List<Department> findAll() throws SQLException {
+        return getAllDepartments();
+    }
+    
+    public Department findById(Long id) throws SQLException {
+        return getDepartmentById(id);
+    }
+    
+    public boolean insert(Department department) throws SQLException {
+        return createDepartment(department);
+    }
+    
+    public boolean update(Department department) throws SQLException {
+        return updateDepartment(department);
+    }
+    
+    public boolean delete(Long id) throws SQLException {
+        return deactivateDepartment(id);
+    }
+    
+    public boolean isDepartmentInUse(Long departmentId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE department_id = ? AND is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setLong(1, departmentId);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    public int getEmployeeCountByDepartment(Long departmentId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE department_id = ? AND is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setLong(1, departmentId);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        
+        return 0;
+    }
+    
+    public List<Map<String, Object>> getEmployeeCountByDepartment() throws SQLException {
+        String sql = "SELECT d.department_id, d.dept_name, COUNT(e.employee_id) as employee_count " +
+                    "FROM departments d " +
+                    "LEFT JOIN employees e ON d.department_id = e.department_id AND e.is_active = 'Y' " +
+                    "WHERE d.is_active = 'Y' " +
+                    "GROUP BY d.department_id, d.dept_name " +
+                    "ORDER BY d.dept_name";
+        
+        List<Map<String, Object>> result = new ArrayList<>();
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                Map<String, Object> row = new HashMap<>();
+                row.put("department_id", rs.getLong("department_id"));
+                row.put("dept_name", rs.getString("dept_name"));
+                row.put("employee_count", rs.getInt("employee_count"));
+                result.add(row);
+            }
+        }
+        
+        return result;
     }
     
     /**

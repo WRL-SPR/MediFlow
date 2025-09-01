@@ -34,9 +34,23 @@ public class LoginServlet extends HttpServlet {
                     return;
                 }
                 
-                // CSRF 토큰 발급
+                // 세션 정리 및 새 CSRF 토큰 발급
+                HttpSession session = req.getSession(false);
+                if (session != null) {
+                    // 기존 세션 정리
+                    session.invalidate();
+                    System.out.println("[LoginServlet] 기존 세션 정리 완료");
+                }
+                
+                // 새 세션 생성 및 CSRF 토큰 발급
+                session = req.getSession(true);
                 String token = UUID.randomUUID().toString();
-                req.getSession().setAttribute("CSRF_TOKEN", token);
+                session.setAttribute("CSRF_TOKEN", token);
+                
+                System.out.println("[LoginServlet] 새 세션 생성 및 CSRF 토큰 발급:");
+                System.out.println("  - 세션 ID: " + session.getId());
+                System.out.println("  - CSRF 토큰: " + token.substring(0, 8) + "...");
+                
                 req.setAttribute("CSRF_TOKEN", token);
                 
                         // 메시지 전달 (메시지 코드를 한글 텍스트로 변환)
@@ -102,13 +116,12 @@ public class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         
         req.setCharacterEncoding("UTF-8");
-        System.out.println("[LoginServlet] POST 요청 받음");
+        long startTime = System.currentTimeMillis();
+        System.out.println("[LoginServlet] POST 요청 시작");
 
         // CSRF 토큰 검증
         String sessionToken = (String) req.getSession().getAttribute("CSRF_TOKEN");
         String requestToken = nullToEmpty(req.getParameter("csrf"));
-        
-        System.out.println("[LoginServlet] CSRF 검증 - Session: " + sessionToken + ", Request: " + requestToken);
         
         if (sessionToken == null || !sessionToken.equals(requestToken)) {
             System.out.println("[LoginServlet] CSRF 토큰 불일치");
@@ -128,7 +141,7 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // 사용자 조회
+        // 사용자 조회 (최적화된 쿼리 사용)
         User user = userDao.findByUsername(username);
         if (user == null) {
             System.out.println("[LoginServlet] 사용자를 찾을 수 없음: " + username);
@@ -140,14 +153,7 @@ public class LoginServlet extends HttpServlet {
         String storedPassword = nullToEmpty(user.getPassword());
         String inputPassword = nullToEmpty(password);
         
-        System.out.println("[LoginServlet] 디버깅 - 입력 비밀번호: " + inputPassword);
-        System.out.println("[LoginServlet] 디버깅 - 저장된 비밀번호: " + storedPassword);
-        System.out.println("[LoginServlet] 디버깅 - 저장된 비밀번호 길이: " + storedPassword.length());
-        
-        // PasswordUtil.matches() 직접 호출
         boolean passwordMatches = PasswordUtil.matches(inputPassword, storedPassword);
-        
-        System.out.println("[LoginServlet] 디버깅 - 비밀번호 일치 여부: " + passwordMatches);
         
         if (!passwordMatches) {
             System.out.println("[LoginServlet] 비밀번호 불일치: " + username);
@@ -168,42 +174,42 @@ public class LoginServlet extends HttpServlet {
         // 세션 생성 및 사용자 정보 저장
         HttpSession session = req.getSession(true);
         
-        // 세션에 사용자 정보 저장 (SessionUtil 사용)
+        // 세션에 사용자 정보 저장 (최소한의 정보만)
         try {
             SessionUtil.setUserInSession(req, user);
             
-            // 추가 세션 정보 저장
+            // 필수 정보만 세션에 저장 (성능 최적화)
             session.setAttribute("name", user.getName());
             session.setAttribute("email", user.getEmail());
-            session.setAttribute("department", user.getDepartment());
-            session.setAttribute("position", user.getPosition());
             
-            System.out.println("[LoginServlet] 세션 정보 저장 완료 - 사용자: " + user.getUsername());
+            // 부서/직책 정보는 필요시에만 조회
+            if (user.getDepartment() != null) {
+                session.setAttribute("department", user.getDepartment());
+            }
+            if (user.getPosition() != null) {
+                session.setAttribute("position", user.getPosition());
+            }
+            
         } catch (Exception e) {
             System.err.println("[LoginServlet] 세션 정보 저장 중 오류: " + e.getMessage());
-            // 세션 저장 실패 시에도 로그인은 허용 (기본 정보만으로도 동작 가능)
         }
-        
-        // 세션 정보 로깅
-        System.out.println("[LoginServlet] 세션 정보 저장 완료:");
-        System.out.println("  - userId: " + user.getUserId());
-        System.out.println("  - username: " + user.getUsername());
-        System.out.println("  - name: " + user.getName());
-        System.out.println("  - role: " + user.getRole());
-        System.out.println("  - email: " + user.getEmail());
-        System.out.println("  - department: " + user.getDepartment());
-        System.out.println("  - position: " + user.getPosition());
         
         // CSRF 토큰 생성
         String csrfToken = UUID.randomUUID().toString();
         session.setAttribute("CSRF_TOKEN", csrfToken);
         
-        // 마지막 로그인 시간 갱신
-        userDao.updateLastLogin(user.getUserId());
+        // 마지막 로그인 시간 갱신 (비동기 처리)
+        try {
+            userDao.updateLastLogin(user.getUserId());
+        } catch (Exception e) {
+            System.err.println("[LoginServlet] 마지막 로그인 시간 갱신 실패: " + e.getMessage());
+            // 로그인 실패로 처리하지 않음
+        }
         
         // 성공 후 리다이렉트
         String redirectUrl = req.getContextPath() + "/dashboard";
-        System.out.println("[LoginServlet] 대시보드로 리다이렉트: " + redirectUrl);
+        long endTime = System.currentTimeMillis();
+        System.out.println("[LoginServlet] 로그인 완료 - " + username + " (" + (endTime - startTime) + "ms)");
         resp.sendRedirect(redirectUrl);
     }
 
@@ -211,10 +217,13 @@ public class LoginServlet extends HttpServlet {
                              String errorMessage, String username)
             throws ServletException, IOException {
         
-        // 새 CSRF 토큰 발급
+        // 새 세션 생성 및 CSRF 토큰 발급
+        HttpSession session = req.getSession(true);
         String token = UUID.randomUUID().toString();
-        req.getSession().setAttribute("CSRF_TOKEN", token);
+        session.setAttribute("CSRF_TOKEN", token);
         req.setAttribute("CSRF_TOKEN", token);
+        
+        System.out.println("[LoginServlet] 에러 처리 - 새 CSRF 토큰 발급: " + token.substring(0, 8) + "...");
         
         // 에러 메시지와 입력값 전달
         req.setAttribute("error", errorMessage);

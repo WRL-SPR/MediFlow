@@ -41,7 +41,7 @@
   }
   
   .quick-link-card .icon {
-    font-size: 2.5rem;
+    font-size: 1.6rem;
     margin-bottom: var(--spacing-4);
   }
   
@@ -62,7 +62,7 @@
   }
   
   .stat-number {
-    font-size: 3rem;
+    font-size: 2rem;
     margin-bottom: var(--spacing-3);
   }
   
@@ -72,7 +72,7 @@
   }
   
   .stat-icon {
-    font-size: 2.5rem;
+    font-size: 1.6rem;
     top: var(--spacing-4);
     right: var(--spacing-4);
   }

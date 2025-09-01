@@ -54,4 +54,46 @@ public class Payroll {
     private String approvedByName;    // 승인자명 (조인용)
     private LocalDateTime createdAt;   // 생성 일시
     private LocalDateTime updatedAt;   // 수정 일시
+    
+    // 누락된 getter/setter 메서드들 추가
+    public Integer getPayYear() { return payPeriodStart != null ? payPeriodStart.getYear() : null; }
+    public Integer getPayMonth() { return payPeriodStart != null ? payPeriodStart.getMonthValue() : null; }
+    public BigDecimal getBasePay() { return baseSalary; }
+    public BigDecimal getTotalDeduction() { return totalDeductions; }
+    public String getCreatedBy() { return null; } // 임시 구현
+    public String getUpdatedBy() { return null; } // 임시 구현
+    
+    public void setPayYear(Integer year) { 
+        if (payPeriodStart != null && year != null) {
+            payPeriodStart = payPeriodStart.withYear(year);
+        }
+    }
+    public void setPayMonth(Integer month) { 
+        if (payPeriodStart != null && month != null) {
+            payPeriodStart = payPeriodStart.withMonth(month);
+        }
+    }
+    public void setBasePay(BigDecimal basePay) { this.baseSalary = basePay; }
+    public void setTotalDeduction(BigDecimal totalDeduction) { this.totalDeductions = totalDeduction; }
+    public void setCreatedBy(String createdBy) { /* 임시 구현 */ }
+    public void setUpdatedBy(String updatedBy) { /* 임시 구현 */ }
+    
+    // 추가로 필요한 getter/setter 메서드들
+    public Long getPayrollId() { return payrollId; }
+    public void setPayrollId(Long payrollId) { this.payrollId = payrollId; }
+    
+    public Long getEmployeeId() { return employeeId; }
+    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
+    
+    public BigDecimal getOvertimePay() { return overtimePay; }
+    public void setOvertimePay(BigDecimal overtimePay) { this.overtimePay = overtimePay; }
+    
+    public BigDecimal getBonus() { return bonus; }
+    public void setBonus(BigDecimal bonus) { this.bonus = bonus; }
+    
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    
+    public BigDecimal getNetPay() { return netPay; }
+    public void setNetPay(BigDecimal netPay) { this.netPay = netPay; }
 }

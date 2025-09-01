@@ -6,6 +6,8 @@ import com.mediflow.util.DBUtil;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * 직급 데이터 접근 객체
@@ -234,6 +236,106 @@ public class PositionDAO {
         }
         
         return 0;
+    }
+    
+    public void debugPositionTable() throws SQLException {
+        // 디버그용 메서드 - 테이블 구조 출력
+        String sql = "SELECT * FROM positions ORDER BY position_id";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            System.out.println("=== Position Table Debug ===");
+            while (rs.next()) {
+                System.out.println("ID: " + rs.getLong("position_id") + 
+                                 ", Name: " + rs.getString("position_name") + 
+                                 ", Level: " + rs.getInt("position_level"));
+            }
+        }
+    }
+    
+    // 누락된 메서드들 추가
+    public List<Position> findAll() throws SQLException {
+        return getAllPositions();
+    }
+    
+    public Position findById(Long id) throws SQLException {
+        return getPositionById(id);
+    }
+    
+    public boolean insert(Position position) throws SQLException {
+        return createPosition(position);
+    }
+    
+    public boolean update(Position position) throws SQLException {
+        return updatePosition(position);
+    }
+    
+    public boolean delete(Long id) throws SQLException {
+        return deactivatePosition(id);
+    }
+    
+    public boolean isPositionInUse(Long positionId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE position_id = ? AND is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setLong(1, positionId);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    public int getEmployeeCountByPosition(Long positionId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE position_id = ? AND is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setLong(1, positionId);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        
+        return 0;
+    }
+    
+    public List<Map<String, Object>> getEmployeeCountByPosition() throws SQLException {
+        String sql = "SELECT p.position_id, p.position_name, COUNT(e.employee_id) as employee_count " +
+                    "FROM positions p " +
+                    "LEFT JOIN employees e ON p.position_id = e.position_id AND e.is_active = 'Y' " +
+                    "WHERE p.is_active = 'Y' " +
+                    "GROUP BY p.position_id, p.position_name " +
+                    "ORDER BY p.position_name";
+        
+        List<Map<String, Object>> result = new ArrayList<>();
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                Map<String, Object> row = new HashMap<>();
+                row.put("position_id", rs.getLong("position_id"));
+                row.put("position_name", rs.getString("position_name"));
+                row.put("employee_count", rs.getInt("employee_count"));
+                result.add(row);
+            }
+        }
+        
+        return result;
     }
     
     /**

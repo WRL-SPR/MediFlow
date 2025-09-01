@@ -190,17 +190,17 @@ public class OrderItemDAO {
      * 주문 항목 등록
      */
     public Long createOrderItem(OrderItem orderItem) throws SQLException {
+        // 간단한 INSERT 후 별도 쿼리로 ID 조회하는 방식으로 변경
         String sql = "INSERT INTO order_items (order_id, line_number, item_code, item_name, item_category, " +
-                    "item_description, manufacturer, model_number, batch_lot_number, expiry_date, unit_of_measure, " +
+                    "item_description, manufacturer, unit_of_measure, " +
                     "ordered_quantity, received_quantity, unit_price, discount_percent, discount_amount, " +
                     "tax_percent, tax_amount, line_total, item_status, quality_status, storage_location, " +
-                    "storage_conditions, handling_instructions, regulatory_info, is_controlled_substance, " +
-                    "requires_prescription, is_hazardous, shelf_life_days, minimum_stock_level, maximum_stock_level, " +
-                    "reorder_point, item_notes, created_date, updated_date, created_by, updated_by) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    "expiry_date, is_controlled_substance, requires_prescription, is_hazardous, " +
+                    "item_notes, created_date, updated_date, created_by, updated_by) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             int paramIndex = 1;
             pstmt.setLong(paramIndex++, orderItem.getOrderId());
@@ -210,10 +210,6 @@ public class OrderItemDAO {
             pstmt.setString(paramIndex++, orderItem.getItemCategory());
             pstmt.setString(paramIndex++, orderItem.getItemDescription());
             pstmt.setString(paramIndex++, orderItem.getManufacturer());
-            pstmt.setString(paramIndex++, orderItem.getModelNumber());
-            pstmt.setString(paramIndex++, orderItem.getBatchLotNumber());
-            pstmt.setDate(paramIndex++, orderItem.getExpiryDate() != null ? 
-                new java.sql.Date(orderItem.getExpiryDate().getTime()) : null);
             pstmt.setString(paramIndex++, orderItem.getUnitOfMeasure());
             pstmt.setBigDecimal(paramIndex++, orderItem.getOrderedQuantity());
             pstmt.setBigDecimal(paramIndex++, orderItem.getReceivedQuantity());
@@ -226,16 +222,11 @@ public class OrderItemDAO {
             pstmt.setString(paramIndex++, orderItem.getItemStatus());
             pstmt.setString(paramIndex++, orderItem.getQualityStatus());
             pstmt.setString(paramIndex++, orderItem.getStorageLocation());
-            pstmt.setString(paramIndex++, orderItem.getStorageConditions());
-            pstmt.setString(paramIndex++, orderItem.getHandlingInstructions());
-            pstmt.setString(paramIndex++, orderItem.getRegulatoryInfo());
+            pstmt.setDate(paramIndex++, orderItem.getExpiryDate() != null ? 
+                new java.sql.Date(orderItem.getExpiryDate().getTime()) : null);
             pstmt.setString(paramIndex++, orderItem.getIsControlledSubstance());
             pstmt.setString(paramIndex++, orderItem.getRequiresPrescription());
             pstmt.setString(paramIndex++, orderItem.getIsHazardous());
-            pstmt.setInt(paramIndex++, orderItem.getShelfLifeDays());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getMinimumStockLevel());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getMaximumStockLevel());
-            pstmt.setBigDecimal(paramIndex++, orderItem.getReorderPoint());
             pstmt.setString(paramIndex++, orderItem.getItemNotes());
             pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getCreatedDate().getTime()));
             pstmt.setDate(paramIndex++, new java.sql.Date(orderItem.getUpdatedDate().getTime()));
@@ -247,11 +238,18 @@ public class OrderItemDAO {
                 throw new SQLException("주문 항목 생성 실패");
             }
             
-            try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    return generatedKeys.getLong(1);
-                } else {
-                    throw new SQLException("주문 항목 ID 생성 실패");
+            // 방금 생성된 order_item_id 조회
+            String selectSql = "SELECT order_item_id FROM order_items WHERE order_id = ? AND line_number = ?";
+            try (PreparedStatement selectPstmt = conn.prepareStatement(selectSql)) {
+                selectPstmt.setLong(1, orderItem.getOrderId());
+                selectPstmt.setInt(2, orderItem.getLineNumber());
+                
+                try (ResultSet rs = selectPstmt.executeQuery()) {
+                    if (rs.next()) {
+                        return rs.getLong("order_item_id");
+                    } else {
+                        throw new SQLException("생성된 주문 항목 ID를 찾을 수 없습니다");
+                    }
                 }
             }
         }

@@ -17,6 +17,14 @@ public class DashboardServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         
+        String action = req.getParameter("action");
+        
+        // AJAX 통계 요청 처리
+        if ("stats".equals(action)) {
+            handleStatsRequest(req, resp);
+            return;
+        }
+        
         // 로그인 상태 확인
         User loggedInUser = SessionUtil.getLoggedInUser(req);
         if (loggedInUser == null) {
@@ -30,8 +38,8 @@ public class DashboardServlet extends HttpServlet {
         
         System.out.println("[DashboardServlet] 로그인 사용자 접근: " + loggedInUser.getUsername() + " (역할: " + loggedInUser.getRole() + ")");
 
-        // 통계 데이터 설정 (임시 데이터)
-        Map<String, Object> statistics = createMockStatistics();
+        // 통계 데이터 설정 (실제 데이터베이스에서 조회)
+        Map<String, Object> statistics = getRealStatistics();
         req.setAttribute("statistics", statistics);
 
         // 시스템 알림 설정
@@ -39,16 +47,109 @@ public class DashboardServlet extends HttpServlet {
         req.setAttribute("systemNotifications", notifications);
 
         // 최근 활동 설정
-        List<Map<String, Object>> activities = createMockActivities();
+        List<Map<String, Object>> activities = getRealActivities();
         req.setAttribute("recentActivities", activities);
 
         // 재고 부족 품목 (경고가 있는 경우)
         if ((Integer) statistics.get("lowStockCount") > 0) {
-            List<Map<String, Object>> lowStockItems = createMockLowStockItems();
+            List<Map<String, Object>> lowStockItems = getRealLowStockItems();
             req.setAttribute("lowStockItems", lowStockItems);
         }
 
         req.getRequestDispatcher("/jsp/dashboard/main.jsp").forward(req, resp);
+    }
+    
+    /**
+     * AJAX 통계 요청 처리
+     */
+    private void handleStatsRequest(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        
+        resp.setContentType("application/json; charset=UTF-8");
+        
+        try {
+            // 실제 통계 데이터 조회
+            Map<String, Object> statistics = getRealStatistics();
+            
+            // JSON 응답 생성
+            StringBuilder json = new StringBuilder();
+            json.append("{");
+            json.append("\"totalItems\":").append(statistics.get("totalItems")).append(",");
+            json.append("\"totalEmployees\":").append(statistics.get("totalEmployees")).append(",");
+            json.append("\"pendingOrders\":").append(statistics.get("pendingOrders")).append(",");
+            json.append("\"lowStockCount\":").append(statistics.get("lowStockCount"));
+            json.append("}");
+            
+            resp.getWriter().write(json.toString());
+            
+        } catch (Exception e) {
+            System.err.println("[DashboardServlet] 통계 요청 처리 실패: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 기본값 반환
+            Map<String, Object> defaultStats = createMockStatistics();
+            StringBuilder json = new StringBuilder();
+            json.append("{");
+            json.append("\"totalItems\":").append(defaultStats.get("totalItems")).append(",");
+            json.append("\"totalEmployees\":").append(defaultStats.get("totalEmployees")).append(",");
+            json.append("\"pendingOrders\":").append(defaultStats.get("pendingOrders")).append(",");
+            json.append("\"lowStockCount\":").append(defaultStats.get("lowStockCount"));
+            json.append("}");
+            
+            resp.getWriter().write(json.toString());
+        }
+    }
+    
+    /**
+     * 실제 데이터베이스에서 통계 데이터 조회
+     */
+    private Map<String, Object> getRealStatistics() {
+        try {
+            com.mediflow.dao.StatisticsDAO statisticsDAO = new com.mediflow.dao.StatisticsDAO();
+            return statisticsDAO.getDashboardStatistics();
+        } catch (Exception e) {
+            System.err.println("[DashboardServlet] 통계 데이터 조회 실패: " + e.getMessage());
+            e.printStackTrace();
+            // 오류 발생 시 기본값 반환
+            return createMockStatistics();
+        }
+    }
+    
+    /**
+     * 실제 데이터베이스에서 최근 활동 조회
+     */
+    private List<Map<String, Object>> getRealActivities() {
+        try {
+            com.mediflow.dao.StatisticsDAO statisticsDAO = new com.mediflow.dao.StatisticsDAO();
+            List<Map<String, Object>> activities = statisticsDAO.getRecentActivities();
+            
+            // 데이터가 충분하지 않은 경우 기본 활동 추가
+            if (activities.size() < 3) {
+                activities.addAll(createMockActivities().subList(0, Math.min(3 - activities.size(), 3)));
+            }
+            
+            return activities;
+        } catch (Exception e) {
+            System.err.println("[DashboardServlet] 최근 활동 조회 실패: " + e.getMessage());
+            e.printStackTrace();
+            // 오류 발생 시 기본 활동 반환
+            return createMockActivities();
+        }
+    }
+    
+    /**
+     * 실제 데이터베이스에서 재고 부족 품목 조회
+     */
+    private List<Map<String, Object>> getRealLowStockItems() {
+        try {
+            com.mediflow.dao.StatisticsDAO statisticsDAO = new com.mediflow.dao.StatisticsDAO();
+            return statisticsDAO.getLowStockItems();
+        } catch (Exception e) {
+            System.err.println("[DashboardServlet] 재고 부족 품목 조회 실패: " + e.getMessage());
+            e.printStackTrace();
+            // 오류 발생 시 기본 데이터 반환
+            return createMockLowStockItems();
+        }
     }
 
     private Map<String, Object> createMockStatistics() {

@@ -72,6 +72,11 @@ public class Department {
     public String getIsActive() { return isActive; }
     public void setIsActive(String isActive) { this.isActive = isActive; }
     
+    // setActive 메서드 추가 (boolean 타입 지원)
+    public void setActive(boolean active) { 
+        this.isActive = active ? "Y" : "N"; 
+    }
+    
     public Timestamp getCreatedDate() { return createdDate; }
     public void setCreatedDate(Timestamp createdDate) { this.createdDate = createdDate; }
     

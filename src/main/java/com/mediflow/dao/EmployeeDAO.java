@@ -66,6 +66,27 @@ public class EmployeeDAO {
     }
     
     /**
+     * 이메일 중복 확인
+     */
+    public boolean isEmailExists(String email) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE email = ? AND status = 'ACTIVE'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, email);
+            
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
      * 직원 생성
      */
     public boolean createEmployee(Employee employee) throws SQLException {
@@ -74,7 +95,7 @@ public class EmployeeDAO {
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
         try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, employee.getEmpNo());
             pstmt.setString(2, employee.getName());
@@ -91,10 +112,16 @@ public class EmployeeDAO {
             
             int result = pstmt.executeUpdate();
             if (result > 0) {
-                try (ResultSet rs = pstmt.getGeneratedKeys()) {
-                    if (rs.next()) {
-                        employee.setEmployeeId(rs.getLong(1));
-                        return true;
+                // 방금 생성된 employee_id 조회 (emp_no로 유니크 식별)
+                String selectSql = "SELECT employee_id FROM employees WHERE emp_no = ?";
+                try (PreparedStatement selectPstmt = conn.prepareStatement(selectSql)) {
+                    selectPstmt.setString(1, employee.getEmpNo());
+                    
+                    try (ResultSet rs = selectPstmt.executeQuery()) {
+                        if (rs.next()) {
+                            employee.setEmployeeId(rs.getLong("employee_id"));
+                            return true;
+                        }
                     }
                 }
             }
@@ -103,6 +130,61 @@ public class EmployeeDAO {
         return false;
     }
     
+    /**
+     * 모든 활성 직원 조회 (JOIN 없이)
+     */
+    public List<Employee> getAllActiveEmployeesSimple() throws SQLException {
+        String sql = "SELECT * FROM employees WHERE is_active = 'Y' ORDER BY name";
+        List<Employee> employees = new ArrayList<>();
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                employees.add(mapResultSetToEmployeeSimple(rs));
+            }
+        }
+        
+        return employees;
+    }
+    
+    /**
+     * 직원 총 수 조회 (디버깅용)
+     */
+    public int getTotalEmployeeCount() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        
+        return 0;
+    }
+    
+    /**
+     * 활성 직원 수 조회 (디버깅용)
+     */
+    public int getActiveEmployeeCount() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE is_active = 'Y'";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        
+        return 0;
+    }
+
     /**
      * 모든 활성 직원 조회
      */
@@ -328,6 +410,51 @@ public class EmployeeDAO {
         employee.setCreatedBy(rs.getString("created_by"));
         employee.setUpdatedBy(rs.getString("updated_by"));
         
+        // 부서명과 직책명 매핑 추가 (JOIN 쿼리 결과에서 가져옴)
+        try {
+            employee.setDepartmentName(rs.getString("dept_name"));
+        } catch (SQLException e) {
+            // dept_name 컬럼이 없는 경우 null로 설정
+            employee.setDepartmentName(null);
+        }
+        
+        try {
+            employee.setPositionName(rs.getString("position_name"));
+        } catch (SQLException e) {
+            // position_name 컬럼이 없는 경우 null로 설정
+            employee.setPositionName(null);
+        }
+        
+        return employee;
+    }
+
+    /**
+     * ResultSet을 Employee 객체로 매핑 (JOIN 없이)
+     */
+    private Employee mapResultSetToEmployeeSimple(ResultSet rs) throws SQLException {
+        Employee employee = new Employee();
+
+        employee.setEmployeeId(rs.getLong("employee_id"));
+        employee.setEmpNo(rs.getString("emp_no"));
+        employee.setName(rs.getString("name"));
+        employee.setEmail(rs.getString("email"));
+        employee.setPhone(rs.getString("phone"));
+        employee.setBirthDate(rs.getDate("birth_date"));
+        employee.setHireDate(rs.getDate("hire_date"));
+        employee.setTerminationDate(rs.getDate("termination_date"));
+        employee.setDepartmentId(rs.getLong("department_id"));
+        employee.setPositionId(rs.getLong("position_id"));
+        employee.setBaseSalary(rs.getBigDecimal("base_salary"));
+        employee.setEmploymentType(rs.getString("employment_type"));
+        employee.setStatus(rs.getString("status"));
+        employee.setAddress(rs.getString("address"));
+        employee.setEmergencyContact(rs.getString("emergency_contact"));
+        employee.setIsActive(rs.getString("is_active"));
+        employee.setCreatedDate(rs.getDate("created_date"));
+        employee.setUpdatedDate(rs.getDate("updated_date"));
+        employee.setCreatedBy(rs.getString("created_by"));
+        employee.setUpdatedBy(rs.getString("updated_by"));
+
         return employee;
     }
 } 

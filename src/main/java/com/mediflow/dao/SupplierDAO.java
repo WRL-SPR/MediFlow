@@ -416,10 +416,12 @@ public class SupplierDAO {
             params.add(isPreferred.trim());
         }
         
+        // is_active 필터가 명시적으로 전달된 경우에만 적용
         if (isActive != null && !isActive.trim().isEmpty()) {
             sql.append(" AND is_active = ?");
             params.add(isActive.trim());
         }
+        // 기본적으로는 모든 공급업체 표시 (is_active 필터 제거)
         
         sql.append(" ORDER BY supplier_name");
         
@@ -429,6 +431,11 @@ public class SupplierDAO {
             params.add(limit);
         }
         
+        // 디버깅 로그 추가
+        System.out.println("[SupplierDAO] SQL 쿼리: " + sql.toString());
+        System.out.println("[SupplierDAO] 파라미터 개수: " + params.size());
+        System.out.println("[SupplierDAO] offset: " + offset + ", limit: " + limit);
+        
         List<Supplier> suppliers = new ArrayList<>();
         
         try (Connection conn = DBUtil.getConnection();
@@ -436,6 +443,7 @@ public class SupplierDAO {
             
             for (int i = 0; i < params.size(); i++) {
                 pstmt.setObject(i + 1, params.get(i));
+                System.out.println("[SupplierDAO] 파라미터 " + (i+1) + ": " + params.get(i));
             }
             
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -445,6 +453,7 @@ public class SupplierDAO {
             }
         }
         
+        System.out.println("[SupplierDAO] 조회된 공급업체 수: " + suppliers.size());
         return suppliers;
     }
     

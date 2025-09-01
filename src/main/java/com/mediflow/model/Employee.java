@@ -28,14 +28,19 @@ public class Employee {
     private String createdBy;
     private String updatedBy;
     
+    // 부서명과 직책명을 위한 추가 필드
+    private String departmentName;
+    private String positionName;
+    
     // 기본 생성자
     public Employee() {}
     
     // 전체 매개변수 생성자
-    public Employee(Long employeeId, String empNo, String name, String email, String phone,
-                   Date birthDate, Date hireDate, Date terminationDate, Long departmentId,
-                   Long positionId, BigDecimal baseSalary, String employmentType, String status,
-                   String address, String emergencyContact, String isActive, Date createdDate,
+    public Employee(Long employeeId, String empNo, String name, String email,
+                   String phone, Date birthDate, Date hireDate, Date terminationDate,
+                   Long departmentId, Long positionId, BigDecimal baseSalary,
+                   String employmentType, String status, String address,
+                   String emergencyContact, String isActive, Date createdDate,
                    Date updatedDate, String createdBy, String updatedBy) {
         this.employeeId = employeeId;
         this.empNo = empNo;
@@ -119,6 +124,13 @@ public class Employee {
     
     public String getUpdatedBy() { return updatedBy; }
     public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
+    
+    // 부서명과 직책명 getter/setter 추가
+    public String getDepartmentName() { return departmentName; }
+    public void setDepartmentName(String departmentName) { this.departmentName = departmentName; }
+    
+    public String getPositionName() { return positionName; }
+    public void setPositionName(String positionName) { this.positionName = positionName; }
     
     // 유틸리티 메서드
     public boolean isActive() {

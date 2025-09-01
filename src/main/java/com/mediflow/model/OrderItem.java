@@ -113,6 +113,12 @@ public class OrderItem {
     public String getItemCode() { return itemCode; }
     public void setItemCode(String itemCode) { this.itemCode = itemCode; }
     
+    // JSP에서 사용하는 메서드 추가
+    public Long getItemId() {
+        // 실제로는 별도의 item_id 필드가 있어야 하지만, 임시로 orderItemId 반환
+        return orderItemId;
+    }
+    
     public String getItemName() { return itemName; }
     public void setItemName(String itemName) { this.itemName = itemName; }
     

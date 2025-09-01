@@ -1,0 +1,88 @@
+
+/* ===== MediFlow 통합 디자인 시스템 ===== */
+/* 디자인 시스템 파일 import */
+@import url('./design-system.css');
+
+body {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    line-height: var(--line-height-normal);
+    margin: var(--spacing-5);
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: var(--bg-primary);
+    padding: var(--spacing-5) var(--spacing-10);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+h2 {
+    color: var(--primary-600);
+    border-bottom: var(--border-width-normal) solid var(--primary-600);
+    padding-bottom: var(--spacing-2);
+    margin-bottom: var(--spacing-5);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: var(--spacing-5);
+}
+
+th, td {
+    border: var(--border-width-thin) solid var(--border-color-light);
+    padding: var(--spacing-3);
+    text-align: left;
+}
+
+th {
+    background-color: var(--primary-600);
+    color: var(--text-inverse);
+}
+
+tr:nth-child(even) {
+    background-color: var(--bg-secondary);
+}
+
+tr:hover {
+    background-color: var(--bg-tertiary);
+}
+
+a {
+    color: var(--primary-600);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.btn {
+    display: inline-block;
+    padding: var(--spacing-2) var(--spacing-5);
+    margin-top: var(--spacing-2);
+    background-color: var(--success-600);
+    color: var(--text-inverse);
+    border: none;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: var(--success-700);
+}
+
+input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: var(--spacing-2);
+    margin: var(--spacing-2) 0;
+    display: inline-block;
+    border: var(--border-width-thin) solid var(--border-color-light);
+    border-radius: var(--border-radius-sm);
+    box-sizing: border-box;
+}

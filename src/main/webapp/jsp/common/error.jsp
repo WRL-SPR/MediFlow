@@ -8,6 +8,8 @@
     <title>오류 발생 - MediFlow</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- MediFlow 통합 디자인 시스템 -->
+    <link href="${pageContext.request.contextPath}/css/design-system.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/css/common.css" rel="stylesheet">
 </head>
 <body>

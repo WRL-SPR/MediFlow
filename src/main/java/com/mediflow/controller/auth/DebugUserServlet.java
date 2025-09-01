@@ -91,18 +91,12 @@ public class DebugUserServlet extends HttpServlet {
                 out.println("<tr><th>마지막 로그인</th><td>" + user.getLastLogin() + "</td></tr>");
                 out.println("</table>");
                 
-                // 세션 생성 기능 및 역할 변경(관리자 전용 디버그)
+                // 세션 생성 기능
                 out.println("<div class='mt-3'>");
                 out.println("<h6><i class='fas fa-key me-2'></i>디버그 액션</h6>");
                 out.println("<div class='d-grid gap-2 d-md-block'>");
                 out.println("<a href='" + req.getContextPath() + "/debug/user?u=" + username + "&action=login' class='btn btn-success'>");
                 out.println("<i class='fas fa-sign-in-alt me-1'></i>이 사용자로 로그인");
-                out.println("</a>");
-                out.println("<a href='" + req.getContextPath() + "/debug/user?u=" + username + "&action=role&to=MANAGER' class='btn btn-warning ms-2'>");
-                out.println("<i class='fas fa-user-tie me-1'></i>역할을 MANAGER로 변경 (ADMIN 전용)");
-                out.println("</a>");
-                out.println("<a href='" + req.getContextPath() + "/debug/user?u=" + username + "&action=role&to=STAFF' class='btn btn-secondary ms-2'>");
-                out.println("<i class='fas fa-user me-1'></i>역할을 STAFF로 변경 (ADMIN 전용)");
                 out.println("</a>");
                 out.println("<a href='" + req.getContextPath() + "/dashboard' class='btn btn-primary ms-2'>");
                 out.println("<i class='fas fa-tachometer-alt me-1'></i>대시보드");
@@ -127,22 +121,6 @@ public class DebugUserServlet extends HttpServlet {
                     out.println("}, 2000);");
                     out.println("</script>");
                 }
-                
-                // 역할 변경 액션 (ADMIN 전용)
-                if ("role".equals(action)) {
-                    HttpSession session = req.getSession(false);
-                    if (session == null || session.getAttribute("role") == null ||
-                        !"ADMIN".equals(String.valueOf(session.getAttribute("role")))) {
-                        resp.sendError(HttpServletResponse.SC_FORBIDDEN, "관리자만 역할을 변경할 수 있습니다.");
-                        return;
-                    }
-                    String to = req.getParameter("to");
-                    boolean changed = userDAO.updateUserRole(username.trim(), to);
-                    out.println("<div class='alert alert-" + (changed ? "success" : "danger") + " mt-3'>");
-                    out.println("<i class='fas fa-shield-alt me-2'></i>");
-                    out.println(changed ? ("역할이 " + to + "(으)로 변경되었습니다.") : "역할 변경에 실패했습니다.");
-                    out.println("</div>");
-                }
             }
         } else {
             // 사용법 안내
@@ -150,7 +128,6 @@ public class DebugUserServlet extends HttpServlet {
             out.println("<h6><i class='fas fa-lightbulb me-2'></i>사용법</h6>");
             out.println("<p><strong>사용자 조회:</strong> <code>/debug/user?u=사용자명</code></p>");
             out.println("<p><strong>디버그 로그인:</strong> <code>/debug/user?u=사용자명&action=login</code></p>");
-            out.println("<p><strong>역할 변경(ADMIN):</strong> <code>/debug/user?u=사용자명&action=role&to=MANAGER|STAFF</code></p>");
             out.println("</div>");
             
             // 빠른 테스트 링크

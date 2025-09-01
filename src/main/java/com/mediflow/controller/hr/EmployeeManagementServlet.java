@@ -20,6 +20,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
 
 @WebServlet("/hr/employees/*")
 public class EmployeeManagementServlet extends HttpServlet {
@@ -87,12 +89,54 @@ public class EmployeeManagementServlet extends HttpServlet {
     private void listEmployees(HttpServletRequest request, HttpServletResponse response) 
             throws ServletException, IOException {
         try {
-            List<Employee> employees = employeeDAO.getAllActiveEmployees();
+            // 디버깅을 위한 직원 수 조회
+            int totalCount = employeeDAO.getTotalEmployeeCount();
+            int activeCount = employeeDAO.getActiveEmployeeCount();
+            
+            System.out.println("[EmployeeManagementServlet] 총 직원 수: " + totalCount);
+            System.out.println("[EmployeeManagementServlet] 활성 직원 수: " + activeCount);
+            
+            List<Employee> employees = null;
+            
+            // 먼저 JOIN 쿼리 시도
+            try {
+                employees = employeeDAO.getAllActiveEmployees();
+                System.out.println("[EmployeeManagementServlet] JOIN 쿼리로 조회된 직원 수: " + (employees != null ? employees.size() : 0));
+            } catch (Exception e) {
+                System.err.println("[EmployeeManagementServlet] JOIN 쿼리 실패: " + e.getMessage());
+                e.printStackTrace();
+                
+                // JOIN 실패 시 간단한 쿼리로 시도
+                try {
+                    employees = employeeDAO.getAllActiveEmployeesSimple();
+                    System.out.println("[EmployeeManagementServlet] 간단한 쿼리로 조회된 직원 수: " + (employees != null ? employees.size() : 0));
+                } catch (Exception e2) {
+                    System.err.println("[EmployeeManagementServlet] 간단한 쿼리도 실패: " + e2.getMessage());
+                    e2.printStackTrace();
+                    employees = new ArrayList<>();
+                }
+            }
+            
+            if (employees == null) {
+                employees = new ArrayList<>();
+            }
+            
+            // 디버깅 정보를 request에 추가
+            request.setAttribute("debugInfo", Map.of(
+                "totalCount", totalCount,
+                "activeCount", activeCount,
+                "retrievedCount", employees.size()
+            ));
+            
             request.setAttribute("employees", employees);
             request.getRequestDispatcher("/jsp/hr/employee-list.jsp").forward(request, response);
+            
         } catch (Exception e) {
             e.printStackTrace();
-            request.setAttribute("error", "직원 목록을 불러오는 중 오류가 발생했습니다.");
+            System.err.println("[EmployeeManagementServlet] 직원 목록 조회 중 오류: " + e.getMessage());
+            
+            request.setAttribute("error", "직원 목록을 불러오는 중 오류가 발생했습니다: " + e.getMessage());
+            request.setAttribute("employees", new ArrayList<>());
             request.getRequestDispatcher("/jsp/hr/employee-list.jsp").forward(request, response);
         }
     }

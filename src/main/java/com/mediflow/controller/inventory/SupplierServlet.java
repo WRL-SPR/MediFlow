@@ -142,6 +142,14 @@ public class SupplierServlet extends HttpServlet {
         String status = request.getParameter("status");
         String isPreferred = request.getParameter("isPreferred");
         
+        // 디버깅 로그 추가
+        System.out.println("[SupplierServlet] 검색 파라미터:");
+        System.out.println("  - searchTerm: " + searchTerm);
+        System.out.println("  - supplierType: " + supplierType);
+        System.out.println("  - creditRating: " + creditRating);
+        System.out.println("  - status: " + status);
+        System.out.println("  - isPreferred: " + isPreferred);
+        
         // 페이지네이션 파라미터
         int page = 1;
         int pageSize = 20;
@@ -151,18 +159,34 @@ public class SupplierServlet extends HttpServlet {
             // 기본값 사용
         }
         
+        int offset = (page - 1) * pageSize;
+        
+        System.out.println("[SupplierServlet] 페이지네이션:");
+        System.out.println("  - page: " + page);
+        System.out.println("  - pageSize: " + pageSize);
+        System.out.println("  - offset: " + offset);
+        
         // 공급업체 목록 조회
         List<Supplier> suppliers = supplierDAO.searchSuppliersWithFilters(
-            searchTerm, supplierType, creditRating, status, isPreferred, page, pageSize);
+            searchTerm, supplierType, creditRating, isPreferred, status, offset, pageSize);
+        
+        System.out.println("[SupplierServlet] DAO에서 반환된 공급업체 수: " + (suppliers != null ? suppliers.size() : 0));
         
         // 전체 개수 조회
         int totalCount = supplierDAO.getSupplierCountWithFilters(
             searchTerm, supplierType, creditRating, status, isPreferred);
         
+        System.out.println("[SupplierServlet] 전체 공급업체 수: " + totalCount);
+        
         // 통계 정보
         int activeCount = supplierDAO.getActiveSupplierCount();
         int preferredCount = supplierDAO.getPreferredSupplierCount();
         int orderCount = supplierDAO.getTotalOrderCount();
+        
+        System.out.println("[SupplierServlet] 통계 정보:");
+        System.out.println("  - activeCount: " + activeCount);
+        System.out.println("  - preferredCount: " + preferredCount);
+        System.out.println("  - orderCount: " + orderCount);
         
         // 페이지네이션 계산
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);

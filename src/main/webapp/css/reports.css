@@ -16,7 +16,7 @@
 }
 
 .stat-number {
-    font-size: 2.5rem;
+    font-size: 1.6rem;
     font-weight: bold;
     margin-bottom: 0.5rem;
     text-shadow: 0 2px 4px rgba(0,0,0,0.3);
@@ -43,7 +43,7 @@
 }
 
 .report-icon { 
-    font-size: 3rem; 
+    font-size: 2rem; 
     margin-bottom: 1rem;
     transition: transform 0.3s ease;
 }

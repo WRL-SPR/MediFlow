@@ -1,41 +1,42 @@
 package com.mediflow.dao;
 
-import java.util.*;
+import com.mediflow.util.DBUtil;
 import java.sql.*;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * 통계 데이터 액세스 객체
- * MediFlow 시스템의 다양한 통계 정보를 조회합니다.
+ * 대시보드 통계 데이터를 조회하는 DAO
  */
-public class StatisticsDAO extends BaseDAO {
+public class StatisticsDAO {
     
     /**
-     * 전체 통계 데이터 조회
+     * 대시보드 통계 데이터 조회
      */
-    public Map<String, Object> getSystemStatistics() {
+    public Map<String, Object> getDashboardStatistics() throws SQLException {
         Map<String, Object> stats = new HashMap<>();
         
-        try {
-            stats.put("totalItems", getTotalItemCount());
-            stats.put("totalEmployees", getTotalEmployeeCount());
-            stats.put("pendingOrders", getPendingOrderCount());
-            stats.put("lowStockCount", getLowStockCount());
-            stats.put("totalSuppliers", getTotalSupplierCount());
-            stats.put("totalDepartments", getTotalDepartmentCount());
-            stats.put("recentOrders", getRecentOrderCount());
-            stats.put("monthlyRevenue", getMonthlyRevenue());
+        try (Connection conn = DBUtil.getConnection()) {
+            // 총 품목 수
+            stats.put("totalItems", getTotalItemsCount(conn));
             
-        } catch (Exception e) {
-            System.err.println("[StatisticsDAO] 통계 데이터 조회 실패: " + e.getMessage());
-            // 기본값 설정
+            // 총 직원 수
+            stats.put("totalEmployees", getTotalEmployeesCount(conn));
+            
+            // 승인 대기 주문 수
+            stats.put("pendingOrders", getPendingOrdersCount(conn));
+            
+            // 재고 부족 품목 수
+            stats.put("lowStockCount", getLowStockCount(conn));
+            
+        } catch (SQLException e) {
+            System.err.println("[StatisticsDAO] 통계 데이터 조회 중 오류: " + e.getMessage());
+            // 오류 발생 시 기본값 설정
             stats.put("totalItems", 0);
             stats.put("totalEmployees", 0);
             stats.put("pendingOrders", 0);
             stats.put("lowStockCount", 0);
-            stats.put("totalSuppliers", 0);
-            stats.put("totalDepartments", 0);
-            stats.put("recentOrders", 0);
-            stats.put("monthlyRevenue", 0);
+            throw e;
         }
         
         return stats;
@@ -44,173 +45,125 @@ public class StatisticsDAO extends BaseDAO {
     /**
      * 총 품목 수 조회
      */
-    public int getTotalItemCount() {
-        String sql = "SELECT COUNT(*) FROM items WHERE is_active = 'Y'";
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
+    private int getTotalItemsCount(Connection conn) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM items";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        return 0;
     }
     
     /**
      * 총 직원 수 조회
      */
-    public int getTotalEmployeeCount() {
-        String sql = "SELECT COUNT(*) FROM employees WHERE is_active = 'Y'";
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
+    private int getTotalEmployeesCount(Connection conn) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM employees WHERE status = 'ACTIVE'";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        return 0;
     }
     
     /**
      * 승인 대기 주문 수 조회
      */
-    public int getPendingOrderCount() {
+    private int getPendingOrdersCount(Connection conn) throws SQLException {
         String sql = "SELECT COUNT(*) FROM orders WHERE status = 'PENDING'";
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        return 0;
     }
     
     /**
-     * 재고 부족 품목 수 조회 (재고량이 최소재고량 이하)
+     * 재고 부족 품목 수 조회
      */
-    public int getLowStockCount() {
-        String sql = """
-            SELECT COUNT(*) FROM inventory i 
-            JOIN items it ON i.item_id = it.item_id 
-            WHERE i.quantity <= it.min_quantity AND it.is_active = 'Y'
-            """;
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
+    private int getLowStockCount(Connection conn) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM inventory i " +
+                    "JOIN items it ON i.item_id = it.item_id " +
+                    "WHERE i.current_stock <= 10";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        }
+        return 0;
     }
     
     /**
-     * 총 공급업체 수 조회
+     * 재고 부족 품목 상세 정보 조회
      */
-    public int getTotalSupplierCount() {
-        String sql = "SELECT COUNT(*) FROM suppliers WHERE is_active = 'Y'";
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
+    public java.util.List<Map<String, Object>> getLowStockItems() throws SQLException {
+        java.util.List<Map<String, Object>> items = new java.util.ArrayList<>();
+        
+        String sql = "SELECT it.item_name, i.location_code, i.current_stock, it.min_stock_level " +
+                    "FROM inventory i " +
+                    "JOIN items it ON i.item_id = it.item_id " +
+                    "WHERE i.current_stock <= 10 " +
+                    "ORDER BY i.current_stock ASC";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("itemName", rs.getString("item_name"));
+                item.put("location", rs.getString("location_code"));
+                item.put("currentStock", rs.getInt("current_stock"));
+                item.put("minStock", rs.getInt("min_stock_level"));
+                items.add(item);
+            }
+        }
+        
+        return items;
     }
     
     /**
-     * 총 부서 수 조회
+     * 최근 활동 내역 조회
      */
-    public int getTotalDepartmentCount() {
-        String sql = "SELECT COUNT(*) FROM departments WHERE is_active = 'Y'";
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
-    }
-    
-    /**
-     * 최근 7일간 주문 수 조회
-     */
-    public int getRecentOrderCount() {
-        String sql = """
-            SELECT COUNT(*) FROM orders 
-            WHERE order_date >= SYSDATE - 7
-            """;
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("count")).intValue()).orElse(0);
-    }
-    
-    /**
-     * 이번 달 매출 조회
-     */
-    public double getMonthlyRevenue() {
-        String sql = """
-            SELECT NVL(SUM(total_amount), 0) as revenue 
-            FROM orders 
-            WHERE EXTRACT(YEAR FROM order_date) = EXTRACT(YEAR FROM SYSDATE)
-            AND EXTRACT(MONTH FROM order_date) = EXTRACT(MONTH FROM SYSDATE)
-            AND status = 'COMPLETED'
-            """;
-        Optional<Map<String, Object>> result = selectOne(sql);
-        return result.map(row -> ((Number) row.get("revenue")).doubleValue()).orElse(0.0);
-    }
-    
-    /**
-     * 부서별 직원 수 조회
-     */
-    public List<Map<String, Object>> getEmployeeCountByDepartment() {
-        String sql = """
-            SELECT d.dept_name, COUNT(e.employee_id) as count
-            FROM departments d
-            LEFT JOIN employees e ON d.department_id = e.department_id AND e.is_active = 'Y'
-            WHERE d.is_active = 'Y'
-            GROUP BY d.dept_name, d.department_id
-            ORDER BY count DESC
-            """;
-        return selectList(sql);
-    }
-    
-    /**
-     * 카테고리별 품목 수 조회
-     */
-    public List<Map<String, Object>> getItemCountByCategory() {
-        String sql = """
-            SELECT ic.category_name, COUNT(i.item_id) as count
-            FROM item_categories ic
-            LEFT JOIN items i ON ic.category_id = i.category_id AND i.is_active = 'Y'
-            WHERE ic.is_active = 'Y'
-            GROUP BY ic.category_name, ic.category_id
-            ORDER BY count DESC
-            """;
-        return selectList(sql);
-    }
-    
-    /**
-     * 월별 주문 통계 조회 (최근 6개월)
-     */
-    public List<Map<String, Object>> getMonthlyOrderStatistics() {
-        String sql = """
-            SELECT 
-                TO_CHAR(order_date, 'YYYY-MM') as month,
-                COUNT(*) as order_count,
-                NVL(SUM(total_amount), 0) as total_revenue
-            FROM orders
-            WHERE order_date >= ADD_MONTHS(SYSDATE, -6)
-            GROUP BY TO_CHAR(order_date, 'YYYY-MM')
-            ORDER BY month DESC
-            """;
-        return selectList(sql);
-    }
-    
-    /**
-     * 재고 부족 품목 상세 조회
-     */
-    public List<Map<String, Object>> getLowStockItems() {
-        String sql = """
-            SELECT 
-                i.item_name,
-                i.item_code,
-                ic.category_name,
-                i.min_quantity,
-                NVL(inv.quantity, 0) as current_quantity,
-                (i.min_quantity - NVL(inv.quantity, 0)) as shortage
-            FROM items i
-            JOIN item_categories ic ON i.category_id = ic.category_id
-            LEFT JOIN inventory inv ON i.item_id = inv.item_id
-            WHERE i.is_active = 'Y' 
-            AND NVL(inv.quantity, 0) <= i.min_quantity
-            ORDER BY shortage DESC
-            """;
-        return selectList(sql);
-    }
-    
-    /**
-     * 최근 주문 현황 조회
-     */
-    public List<Map<String, Object>> getRecentOrders() {
-        String sql = """
-            SELECT 
-                o.order_id,
-                o.order_date,
-                o.total_amount,
-                o.status,
-                s.supplier_name
-            FROM orders o
-            LEFT JOIN suppliers s ON o.supplier_id = s.supplier_id
-            ORDER BY o.order_date DESC
-            FETCH FIRST 10 ROWS ONLY
-            """;
-        return selectList(sql);
+    public java.util.List<Map<String, Object>> getRecentActivities() throws SQLException {
+        java.util.List<Map<String, Object>> activities = new java.util.ArrayList<>();
+        
+        // 최근 주문 활동
+        String orderSql = "SELECT 'order' as type, 'fas fa-shopping-cart' as icon, " +
+                         "'새로운 주문' as title, " +
+                         "CONCAT(item_name, ' ', quantity, '개 주문') as description, " +
+                         "created_date as timestamp, status " +
+                         "FROM orders o " +
+                         "JOIN order_items oi ON o.order_id = oi.order_id " +
+                         "JOIN items i ON oi.item_id = i.item_id " +
+                         "WHERE o.created_date >= SYSDATE - 1 " +
+                         "ORDER BY o.created_date DESC";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(orderSql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            int count = 0;
+            while (rs.next() && count < 3) {
+                Map<String, Object> activity = new HashMap<>();
+                activity.put("type", rs.getString("type"));
+                activity.put("icon", rs.getString("icon"));
+                activity.put("title", rs.getString("title"));
+                activity.put("description", rs.getString("description"));
+                activity.put("timestamp", rs.getTimestamp("timestamp"));
+                activity.put("status", rs.getString("status"));
+                activities.add(activity);
+                count++;
+            }
+        }
+        
+        return activities;
     }
 } 

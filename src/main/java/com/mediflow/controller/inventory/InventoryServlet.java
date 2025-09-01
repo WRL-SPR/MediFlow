@@ -47,7 +47,14 @@ public class InventoryServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        doGet(req, resp);
+        
+        String action = req.getParameter("action");
+        
+        if ("add" == null ? false : action.equals("add")) {
+            handleAddItemPost(req, resp);
+        } else {
+            doGet(req, resp);
+        }
     }
     
     private void handleMain(HttpServletRequest req, HttpServletResponse resp) 
@@ -72,20 +79,126 @@ public class InventoryServlet extends HttpServlet {
     
     private void handleItemList(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createItemListPage(req));
+        try {
+            // InventoryDAO를 사용하여 재고 목록 조회
+            com.mediflow.dao.InventoryDAO inventoryDAO = new com.mediflow.dao.InventoryDAO();
+            List<com.mediflow.model.Inventory> inventoryList = inventoryDAO.getAllInventory();
+            
+            // 디버깅 정보 출력
+            System.out.println("[InventoryServlet] 조회된 재고 항목 수: " + (inventoryList != null ? inventoryList.size() : 0));
+            
+            // 재고 목록을 request에 설정
+            req.setAttribute("inventoryList", inventoryList);
+            
+            // JSP 페이지로 포워딩 (간단한 버전 사용)
+            req.getRequestDispatcher("/jsp/inventory/simple-inventory-list.jsp").forward(req, resp);
+            
+        } catch (Exception e) {
+            System.err.println("[InventoryServlet] 재고 목록 조회 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 빈 목록으로 설정
+            req.setAttribute("inventoryList", new ArrayList<>());
+            req.setAttribute("error", "재고 목록을 불러오는 중 오류가 발생했습니다: " + e.getMessage());
+            req.getRequestDispatcher("/jsp/inventory/simple-inventory-list.jsp").forward(req, resp);
+        }
     }
     
     private void handleLowStock(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createLowStockPage(req));
+        try {
+            // InventoryDAO를 사용하여 재고 부족 품목 조회
+            com.mediflow.dao.InventoryDAO inventoryDAO = new com.mediflow.dao.InventoryDAO();
+            List<com.mediflow.model.Inventory> lowStockList = inventoryDAO.getLowStockItems();
+            
+            // 디버깅 정보 출력
+            System.out.println("[InventoryServlet] 조회된 재고 부족 품목 수: " + (lowStockList != null ? lowStockList.size() : 0));
+            
+            // 재고 부족 목록을 request에 설정
+            req.setAttribute("lowStockList", lowStockList);
+            
+            // JSP 페이지로 포워딩
+            req.getRequestDispatcher("/jsp/inventory/low-stock.jsp").forward(req, resp);
+            
+        } catch (Exception e) {
+            System.err.println("[InventoryServlet] 재고 부족 품목 조회 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 빈 목록으로 설정
+            req.setAttribute("lowStockList", new ArrayList<>());
+            req.setAttribute("error", "재고 부족 품목을 불러오는 중 오류가 발생했습니다: " + e.getMessage());
+            req.getRequestDispatcher("/jsp/inventory/low-stock.jsp").forward(req, resp);
+        }
     }
     
     private void handleAddItem(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createAddItemPage(req));
+        // 간단한 등록 폼으로 포워딩
+        req.getRequestDispatcher("/jsp/inventory/simple-item-form.jsp").forward(req, resp);
+    }
+    
+    private void handleAddItemPost(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        
+        try {
+            // 요청 파라미터 읽기
+            String itemCode = req.getParameter("itemCode");
+            String itemName = req.getParameter("itemName");
+            String category = req.getParameter("category");
+            String description = req.getParameter("description");
+            String unit = req.getParameter("unit");
+            String unitCostStr = req.getParameter("unitCost");
+            String safetyStockStr = req.getParameter("safetyStock");
+            String currentStockStr = req.getParameter("currentStock");
+            String location = req.getParameter("location");
+            
+            // 파라미터 검증
+            if (itemCode == null || itemName == null || category == null) {
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "필수 파라미터가 누락되었습니다.");
+                return;
+            }
+            
+            // 숫자 파라미터 변환
+            Double unitCost = null;
+            Integer safetyStock = null;
+            Integer currentStock = null;
+            
+            try {
+                if (unitCostStr != null && !unitCostStr.trim().isEmpty()) {
+                    unitCost = Double.parseDouble(unitCostStr);
+                }
+                if (safetyStockStr != null && !safetyStockStr.trim().isEmpty()) {
+                    safetyStock = Integer.parseInt(safetyStockStr);
+                }
+                if (currentStockStr != null && !currentStockStr.trim().isEmpty()) {
+                    currentStock = Integer.parseInt(currentStockStr);
+                }
+            } catch (NumberFormatException e) {
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "숫자 형식이 올바르지 않습니다.");
+                return;
+            }
+            
+            // InventoryDAO를 사용하여 품목 등록
+            com.mediflow.dao.InventoryDAO inventoryDAO = new com.mediflow.dao.InventoryDAO();
+            Long newItemId = inventoryDAO.createItem(itemCode, itemName, category, description, 
+                                                   unit, unitCost, safetyStock, 1000, location);
+            
+            if (newItemId != null) {
+                // 성공 시 목록 페이지로 리다이렉트
+                resp.sendRedirect(req.getContextPath() + "/inventory?action=list&success=true");
+            } else {
+                // 실패 시 에러 페이지로
+                req.setAttribute("error", "품목 등록에 실패했습니다.");
+                req.getRequestDispatcher("/jsp/inventory/item-form.jsp").forward(req, resp);
+            }
+            
+        } catch (Exception e) {
+            System.err.println("[InventoryServlet] 품목 등록 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            req.setAttribute("error", "품목 등록 중 오류가 발생했습니다: " + e.getMessage());
+            req.getRequestDispatcher("/jsp/inventory/item-form.jsp").forward(req, resp);
+        }
     }
     
     private List<Map<String, Object>> createSampleMovements() {

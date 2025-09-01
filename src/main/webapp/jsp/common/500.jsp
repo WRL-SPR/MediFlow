@@ -6,6 +6,8 @@
     <meta charset="UTF-8">
     <title>500 - 서버 오류 | MediFlow</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- MediFlow 통합 디자인 시스템 -->
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/design-system.css">
     <style>
         * {
             margin: 0;
@@ -14,88 +16,88 @@
         }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            font-family: var(--font-family-sans);
+            background: linear-gradient(135deg, var(--danger-500) 0%, var(--danger-700) 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #333;
+            color: var(--text-primary);
         }
         
         .error-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-            padding: 3rem;
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-2xl);
+            padding: var(--spacing-12);
             text-align: center;
             max-width: 600px;
             width: 90%;
         }
         
         .error-code {
-            font-size: 6rem;
-            font-weight: 700;
-            color: #e74c3c;
-            margin-bottom: 1rem;
+            font-size: var(--font-size-6xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--danger-500);
+            margin-bottom: var(--spacing-4);
             line-height: 1;
         }
         
         .error-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: #2c3e50;
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--spacing-4);
+            color: var(--text-primary);
         }
         
         .error-message {
-            color: #7f8c8d;
-            margin-bottom: 2rem;
-            line-height: 1.6;
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-8);
+            line-height: var(--line-height-relaxed);
         }
         
         .error-details {
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 6px;
-            margin: 1.5rem 0;
-            border-left: 4px solid #e74c3c;
+            background: var(--bg-secondary);
+            padding: var(--spacing-6);
+            border-radius: var(--border-radius-md);
+            margin: var(--spacing-6) 0;
+            border-left: var(--border-width-thick) solid var(--danger-500);
             text-align: left;
         }
         
         .error-details strong {
-            color: #e74c3c;
+            color: var(--danger-500);
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--spacing-2);
         }
         
         .error-details code {
-            font-family: 'Courier New', monospace;
-            font-size: 0.9rem;
-            color: #6c757d;
-            background: #fff;
-            padding: 0.5rem;
-            border-radius: 3px;
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+            color: var(--text-quaternary);
+            background: var(--white);
+            padding: var(--spacing-2);
+            border-radius: var(--border-radius-sm);
             display: block;
-            margin-top: 0.5rem;
+            margin-top: var(--spacing-2);
             word-break: break-all;
         }
         
         .btn {
             display: inline-block;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 12px 24px;
+            background: var(--bg-gradient-primary);
+            color: var(--text-inverse);
+            padding: var(--spacing-3) var(--spacing-6);
             text-decoration: none;
-            border-radius: 6px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            margin: 0 0.5rem;
+            border-radius: var(--border-radius-md);
+            font-weight: var(--font-weight-medium);
+            transition: var(--transition-all);
+            margin: 0 var(--spacing-2);
         }
         
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            box-shadow: var(--shadow-lg);
         }
         
         @media (max-width: 480px) {

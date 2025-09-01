@@ -8,6 +8,10 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class EmployeeServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
@@ -32,8 +36,9 @@ public class EmployeeServlet extends HttpServlet {
         
         switch (action != null ? action : "") {
             case "list" -> handleEmployeeList(req, resp);
-            case "add" -> handleAddEmployee(req, resp);
-            case "payroll" -> handlePayroll(req, resp);
+            case "add" -> handleEmployeeAdd(req, resp);
+            case "create" -> handleEmployeeCreate(req, resp);
+            case "payroll" -> handlePayrollManagement(req, resp);
             default -> handleMain(req, resp);
         }
     }
@@ -52,20 +57,214 @@ public class EmployeeServlet extends HttpServlet {
     
     private void handleEmployeeList(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("직원 목록", "전체 직원 정보를 관리합니다.", req.getContextPath()));
+        try {
+            // EmployeeDAO를 사용하여 직원 목록 조회
+            com.mediflow.dao.EmployeeDAO employeeDAO = new com.mediflow.dao.EmployeeDAO();
+            List<com.mediflow.model.Employee> employees = employeeDAO.getAllActiveEmployees();
+            
+            // 디버깅 정보 출력
+            System.out.println("[EmployeeServlet] 조회된 직원 수: " + (employees != null ? employees.size() : 0));
+            
+            // 직원 목록을 request에 설정
+            req.setAttribute("employees", employees);
+            
+            // JSP 페이지로 포워딩
+            req.getRequestDispatcher("/jsp/hr/employee-list.jsp").forward(req, resp);
+            
+        } catch (Exception e) {
+            System.err.println("[EmployeeServlet] 직원 목록 조회 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 빈 목록으로 설정
+            req.setAttribute("employees", new ArrayList<>());
+            req.setAttribute("error", "직원 목록을 불러오는 중 오류가 발생했습니다: " + e.getMessage());
+            req.getRequestDispatcher("/jsp/hr/employee-list.jsp").forward(req, resp);
+        }
     }
     
-    private void handleAddEmployee(HttpServletRequest req, HttpServletResponse resp) 
+    private void handleEmployeeAdd(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("직원 등록", "새로운 직원을 등록합니다.", req.getContextPath()));
+        try {
+            // 부서 목록 로드
+            com.mediflow.dao.DepartmentDAO departmentDAO = new com.mediflow.dao.DepartmentDAO();
+            List<com.mediflow.model.Department> departmentList = departmentDAO.getAllDepartments();
+            
+            // Department를 Map으로 변환
+            List<Map<String, Object>> departments = new ArrayList<>();
+            for (com.mediflow.model.Department dept : departmentList) {
+                Map<String, Object> deptMap = new HashMap<>();
+                deptMap.put("department_id", dept.getDepartmentId());
+                deptMap.put("dept_name", dept.getDeptName());
+                departments.add(deptMap);
+            }
+            req.setAttribute("departments", departments);
+            
+            // 직급 목록 로드  
+            com.mediflow.dao.PositionDAO positionDAO = new com.mediflow.dao.PositionDAO();
+            List<com.mediflow.model.Position> positionList = positionDAO.getAllPositions();
+            
+            // Position을 Map으로 변환
+            List<Map<String, Object>> positions = new ArrayList<>();
+            for (com.mediflow.model.Position pos : positionList) {
+                Map<String, Object> posMap = new HashMap<>();
+                posMap.put("position_id", pos.getPositionId());
+                posMap.put("position_name", pos.getPositionName());
+                positions.add(posMap);
+            }
+            req.setAttribute("positions", positions);
+            
+            System.out.println("[EmployeeServlet] 직원 등록 폼 데이터 로드:");
+            System.out.println("  - 부서 수: " + (departments != null ? departments.size() : 0));
+            System.out.println("  - 직급 수: " + (positions != null ? positions.size() : 0));
+            
+            // JSP 페이지로 포워딩
+            req.getRequestDispatcher("/jsp/hr/employee-form.jsp").forward(req, resp);
+            
+        } catch (Exception e) {
+            System.err.println("[EmployeeServlet] 직원 등록 폼 데이터 로드 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 빈 목록으로 설정
+            req.setAttribute("departments", new ArrayList<>());
+            req.setAttribute("positions", new ArrayList<>());
+            req.setAttribute("error", "폼 데이터를 불러오는 중 오류가 발생했습니다: " + e.getMessage());
+            req.getRequestDispatcher("/jsp/hr/employee-form.jsp").forward(req, resp);
+        }
     }
     
-    private void handlePayroll(HttpServletRequest req, HttpServletResponse resp) 
+    private void handleEmployeeCreate(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("급여 관리", "직원 급여를 관리합니다.", req.getContextPath()));
+        try {
+            System.out.println("[EmployeeServlet] 직원 생성 요청 처리 시작");
+            
+            // 폼 파라미터 가져오기
+            String empNo = req.getParameter("empNo");
+            String name = req.getParameter("name");
+            String email = req.getParameter("email");
+            String phone = req.getParameter("phone");
+            String departmentId = req.getParameter("departmentId");
+            String positionId = req.getParameter("positionId");
+            String hireDate = req.getParameter("hireDate");
+            String baseSalary = req.getParameter("baseSalary");
+            String employmentType = req.getParameter("employmentType");
+            String status = req.getParameter("status");
+            
+            System.out.println("[EmployeeServlet] 폼 파라미터:");
+            System.out.println("  - 사번: " + empNo);
+            System.out.println("  - 이름: " + name);
+            System.out.println("  - 이메일: " + email);
+            System.out.println("  - 전화번호: " + phone);
+            System.out.println("  - 부서 ID: " + departmentId);
+            System.out.println("  - 직급 ID: " + positionId);
+            System.out.println("  - 입사일: " + hireDate);
+            System.out.println("  - 기본급: " + baseSalary);
+            
+            // 필수 필드 검증
+            if (empNo == null || empNo.trim().isEmpty() ||
+                name == null || name.trim().isEmpty() ||
+                email == null || email.trim().isEmpty() ||
+                departmentId == null || departmentId.trim().isEmpty() ||
+                positionId == null || positionId.trim().isEmpty() ||
+                hireDate == null || hireDate.trim().isEmpty() ||
+                baseSalary == null || baseSalary.trim().isEmpty()) {
+                
+                req.setAttribute("error", "필수 필드를 모두 입력해주세요.");
+                handleEmployeeAdd(req, resp); // 다시 폼으로
+                return;
+            }
+            
+            // 이메일 중복 확인
+            com.mediflow.dao.EmployeeDAO employeeDAO = new com.mediflow.dao.EmployeeDAO();
+            try {
+                if (employeeDAO.isEmailExists(email.trim())) {
+                    req.setAttribute("error", "이미 사용 중인 이메일 주소입니다. 다른 이메일을 입력해주세요.");
+                    handleEmployeeAdd(req, resp); // 다시 폼으로
+                    return;
+                }
+            } catch (SQLException e) {
+                System.err.println("[EmployeeServlet] 이메일 중복 확인 중 오류: " + e.getMessage());
+                req.setAttribute("error", "이메일 중복 확인 중 오류가 발생했습니다.");
+                handleEmployeeAdd(req, resp);
+                return;
+            }
+            
+            // 직원 객체 생성
+            com.mediflow.model.Employee employee = new com.mediflow.model.Employee();
+            employee.setEmpNo(empNo);
+            employee.setName(name);
+            employee.setEmail(email);
+            employee.setPhone(phone);
+            employee.setDepartmentId(Long.parseLong(departmentId));
+            employee.setPositionId(Long.parseLong(positionId));
+            
+            // 입사일 설정
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd");
+                employee.setHireDate(sdf.parse(hireDate));
+            } catch (Exception e) {
+                employee.setHireDate(new java.util.Date());
+            }
+            
+            // 기본급 설정 (쉼표 제거 후 파싱)
+            try {
+                String cleanSalary = baseSalary.replaceAll("[,\\s]", "");
+                employee.setBaseSalary(new java.math.BigDecimal(cleanSalary));
+            } catch (Exception e) {
+                employee.setBaseSalary(new java.math.BigDecimal("2500000")); // 기본값
+            }
+            
+            // 고용 형태 및 상태 설정
+            employee.setEmploymentType(employmentType != null ? employmentType : "FULL_TIME");
+            employee.setStatus(status != null ? status : "ACTIVE");
+            
+            // 생성자 정보 설정
+            User loggedInUser = SessionUtil.getLoggedInUser(req);
+            employee.setCreatedBy(loggedInUser != null ? loggedInUser.getUsername() : "system");
+            
+            // 직원 저장 (이미 생성된 employeeDAO 인스턴스 재사용)
+            boolean success = employeeDAO.createEmployee(employee);
+            
+            if (success) {
+                System.out.println("[EmployeeServlet] 직원 생성 성공");
+                req.setAttribute("success", "직원이 성공적으로 등록되었습니다.");
+                
+                // 성공 후 직원 목록으로 리다이렉트
+                resp.sendRedirect(req.getContextPath() + "/employee?action=list");
+            } else {
+                System.out.println("[EmployeeServlet] 직원 생성 실패");
+                req.setAttribute("error", "직원 등록에 실패했습니다.");
+                handleEmployeeAdd(req, resp); // 다시 폼으로
+            }
+            
+        } catch (java.sql.SQLIntegrityConstraintViolationException e) {
+            System.err.println("[EmployeeServlet] 직원 생성 중 제약 조건 위배: " + e.getMessage());
+            
+            String errorMessage = "직원 등록 중 오류가 발생했습니다.";
+            
+            // 구체적인 제약 조건별 오류 메시지
+            if (e.getMessage().contains("UK_EMP_EMAIL")) {
+                errorMessage = "이미 사용 중인 이메일 주소입니다. 다른 이메일을 입력해주세요.";
+            } else if (e.getMessage().contains("UK_EMP_NO")) {
+                errorMessage = "이미 사용 중인 사번입니다. 다른 사번을 입력해주세요.";
+            } else if (e.getMessage().contains("FK_")) {
+                errorMessage = "선택된 부서나 직급 정보가 올바르지 않습니다.";
+            }
+            
+            req.setAttribute("error", errorMessage);
+            handleEmployeeAdd(req, resp);
+        } catch (Exception e) {
+            System.err.println("[EmployeeServlet] 직원 생성 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            req.setAttribute("error", "직원 등록 중 오류가 발생했습니다: " + e.getMessage());
+            handleEmployeeAdd(req, resp); // 다시 폼으로
+        }
+    }
+    
+    private void handlePayrollManagement(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/hr/payroll-list.jsp").forward(req, resp);
     }
     
     private String createEmployeeMainPage(HttpServletRequest req) {
