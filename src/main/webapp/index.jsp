@@ -3,240 +3,288 @@
 <%@ page import="com.mediflow.model.User" %>
 <%
     // 로그인 상태 확인 (홈 페이지는 모든 사용자가 접근 가능)
-    User loggedInUser = SessionUtil.getLoggedInUser(request);
+    User loggedInUser = SessionUtil.getCurrentUser(request);
 %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <title>MediFlow - 의료 업무 흐름 관리 시스템</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-            min-height: 100vh; 
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+<%@ include file="jsp/common/header.jsp" %>
+
+<style>
+    /* ERP 시스템에 최적화된 홈페이지 스타일 */
+    .main-container { 
+        background: rgba(255, 255, 255, 0.95); 
+        backdrop-filter: blur(10px);
+        border-radius: 18px; 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.12); 
+        padding: 3rem;
+        margin-top: 3rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        max-width: 1100px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .brand-title { 
+        color: var(--primary-600); 
+        font-size: var(--font-size-5xl); 
+        font-weight: var(--font-weight-bold); 
+        margin-bottom: var(--spacing-4);
+        text-shadow: var(--shadow-sm);
+    }
+    .brand-subtitle { 
+        color: var(--text-secondary); 
+        font-size: var(--font-size-lg); 
+        margin-bottom: var(--spacing-8); 
+        font-weight: var(--font-weight-normal);
+    }
+    .action-btn { 
+        padding: 14px 32px; 
+        margin: 0 10px; 
+        border-radius: 25px; 
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        min-width: 150px;
+        display: inline-block;
+        text-align: center;
+    }
+    .login-btn { 
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
+        color: white; 
+        border: none;
+    }
+    .login-btn:hover { 
+        background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); 
+        color: white; 
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .signup-btn { 
+        background: transparent; 
+        color: #4f46e5; 
+        border: 2px solid #4f46e5; 
+    }
+    .signup-btn:hover { 
+        background: #4f46e5; 
+        color: white; 
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .info-card { 
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); 
+        border-radius: 16px; 
+        padding: 2.5rem; 
+        margin-top: 2.5rem; 
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    .feature-item {
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 14px;
+        margin: 0.5rem;
+        transition: all 0.3s ease;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .feature-item:hover {
+        background: rgba(255, 255, 255, 0.9);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .feature-item i {
+        color: #4f46e5;
+        margin-bottom: 1rem;
+        font-size: 2.2rem;
+    }
+    .feature-item h6 {
+        color: #374151;
+        font-weight: 600;
+        margin-bottom: 0.8rem;
+        font-size: 1.1rem;
+    }
+    .feature-item p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+    
+    /* ERP 시스템에 최적화된 반응형 디자인 - 1280x1024 & 16:9 최적화 */
+    @media (max-width: 1280px) {
+        .main-container {
+            padding: 2.5rem;
+            margin-top: 2.5rem;
+            max-width: 1050px;
         }
-        .main-container { 
-            background: rgba(255, 255, 255, 0.95); 
-            backdrop-filter: blur(10px);
-            border-radius: 25px; 
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
-            padding: 3.5rem;
-            margin-top: 4rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+        
+        .brand-title {
+            font-size: 2.5rem;
         }
-        .brand-title { 
-            color: #4f46e5; 
-            font-size: 3.5rem; 
-            font-weight: 700; 
-            margin-bottom: 1rem;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        
+        .action-btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            min-width: 130px;
         }
-        .brand-subtitle { 
-            color: #6b7280; 
-            font-size: 1.3rem; 
-            margin-bottom: 2.5rem; 
-            font-weight: 400;
+        
+        .feature-item {
+            padding: 1.3rem;
+            min-height: 110px;
         }
-        .action-btn { 
-            padding: 15px 35px; 
-            margin: 0 12px; 
-            border-radius: 30px; 
-            font-weight: 600;
-            text-decoration: none;
+        
+        .feature-item i {
+            font-size: 2rem;
+        }
+    }
+    
+    @media (max-width: 1200px) {
+        .main-container {
+            padding: 2.2rem;
+            margin-top: 2.2rem;
+            max-width: 1000px;
+        }
+        
+        .brand-title {
+            font-size: 2.2rem;
+        }
+        
+        .action-btn {
+            padding: 11px 25px;
+            font-size: 0.95rem;
+            min-width: 120px;
+        }
+    }
+    
+    @media (max-width: 992px) {
+        .main-container {
+            padding: 2rem;
+            margin-top: 2rem;
+            max-width: 900px;
+        }
+        
+        .brand-title {
+            font-size: 2rem;
+        }
+        
+        .brand-subtitle {
             font-size: 1.1rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
-        .login-btn { 
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
-            color: white; 
-            border: none;
+        
+        .action-btn {
+            padding: 10px 22px;
+            font-size: 0.9rem;
+            min-width: 110px;
+            margin: 0 6px;
         }
-        .login-btn:hover { 
-            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%); 
-            color: white; 
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        
+        .feature-item {
+            padding: 1.2rem;
+            min-height: 100px;
         }
-        .signup-btn { 
-            background: transparent; 
-            color: #4f46e5; 
-            border: 2px solid #4f46e5; 
+        
+        .feature-item i {
+            font-size: 1.8rem;
         }
-        .signup-btn:hover { 
-            background: #4f46e5; 
-            color: white; 
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    
+    @media (max-width: 768px) {
+        .main-container {
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border-radius: 14px;
+            max-width: 700px;
         }
-        .info-card { 
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); 
-            border-radius: 20px; 
-            padding: 2.5rem; 
-            margin-top: 3rem; 
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        
+        .brand-title {
+            font-size: 1.6rem;
         }
-        .navbar {
-            backdrop-filter: blur(10px);
-            background: rgba(0,0,0,0.1) !important;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+        
+        .brand-subtitle {
+            font-size: 1rem;
         }
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
+        
+        .action-btn {
+            display: block;
+            margin: 0.8rem auto;
+            max-width: 180px;
         }
-        .nav-link {
-            font-weight: 500;
-            transition: all 0.3s ease;
+        
+        .feature-item {
+            margin: 0.4rem 0;
+            min-height: 90px;
         }
-        .nav-link:hover {
-            transform: translateY(-1px);
-        }
-    </style>
-</head>
-<body>
-    <!-- 상단 네비게이션 (로그인 상태에 따라 동적 표시) -->
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: rgba(0,0,0,0.1);">
-        <div class="container">
-            <a class="navbar-brand" href="<%= request.getContextPath() %>/">
-                <i class="fas fa-heartbeat me-2"></i>MediFlow
-            </a>
-            
-            <div class="navbar-nav ms-auto">
-                <% if (loggedInUser != null) { %>
-                    <!-- 로그인된 사용자용 메뉴 -->
-                    <span class="navbar-text me-3">
-                        <i class="fas fa-user me-1"></i><%= loggedInUser.getName() %>님 환영합니다
-                    </span>
-                    <a class="nav-link" href="<%= request.getContextPath() %>/dashboard">
-                        <i class="fas fa-tachometer-alt me-1"></i>대시보드
-                    </a>
-                    <a class="nav-link" href="<%= request.getContextPath() %>/logout">
-                        <i class="fas fa-sign-out-alt me-1"></i>로그아웃
-                    </a>
-                <% } else { %>
-                    <!-- 로그인하지 않은 사용자용 메뉴 -->
-                    <a class="nav-link" href="<%= request.getContextPath() %>/login?action=form">
-                        <i class="fas fa-sign-in-alt me-1"></i>로그인
-                    </a>
-                    <a class="nav-link" href="<%= request.getContextPath() %>/signup">
-                        <i class="fas fa-user-plus me-1"></i>회원가입
-                    </a>
-                <% } %>
-            </div>
-        </div>
-    </nav>
+    }
+</style>
 
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <!-- 메시지 표시 영역 -->
-                <% 
-                // 세션에서 성공 메시지 확인
-                String successMessage = (String) session.getAttribute("success");
-                if (successMessage != null && !successMessage.isEmpty()) { 
-                    session.removeAttribute("success"); // 메시지 표시 후 세션에서 제거
-                %>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="fas fa-check-circle me-2"></i><%= successMessage %>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                <% } %>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="main-container text-center">
+                <h1 class="brand-title">
+                    <i class="fas fa-heartbeat me-3"></i>MediFlow
+                </h1>
+                <p class="brand-subtitle">
+                    의료 업무 흐름을 효율적으로 관리하는 현대적인 시스템
+                </p>
                 
-                <div class="main-container text-center">
-                    <!-- 브랜드 소개 -->
-                    <div class="mb-4">
-                        <i class="fas fa-heartbeat" style="font-size: 4rem; color: #667eea; margin-bottom: 1rem;"></i>
-                        <h1 class="brand-title">MediFlow</h1>
-                        <p class="brand-subtitle">의료 업무 흐름을 효율적으로 관리하는 통합 시스템입니다.</p>
-                        <p class="text-muted">재고 관리, 주문 처리, 인사 관리 등 의료 현장의 모든 업무를 지원합니다.</p>
-                    </div>
-
-                    <!-- 액션 버튼들 (로그인 상태에 따라 동적 표시) -->
-                    <div class="mb-4">
-                        <% if (loggedInUser != null) { %>
-                            <a href="<%= request.getContextPath() %>/dashboard" class="btn action-btn login-btn">
-                                <i class="fas fa-tachometer-alt me-2"></i>대시보드로 이동
-                            </a>
-                            <a href="<%= request.getContextPath() %>/logout" class="btn action-btn signup-btn">
-                                <i class="fas fa-sign-out-alt me-2"></i>로그아웃
-                            </a>
-                        <% } else { %>
-                            <a href="<%= request.getContextPath() %>/login?action=form" class="btn action-btn login-btn">
-                                <i class="fas fa-sign-in-alt me-2"></i>로그인
-                            </a>
-                            <a href="<%= request.getContextPath() %>/signup" class="btn action-btn signup-btn">
-                                <i class="fas fa-user-plus me-2"></i>회원가입
-                            </a>
-                        <% } %>
-                    </div>
-
-                    <!-- 시스템 정보 -->
-                    <div class="info-card">
-                        <h5><i class="fas fa-cogs me-2"></i>시스템 특징</h5>
-                        <div class="row mt-3">
-                            <div class="col-md-4">
-                                <i class="fas fa-boxes text-success mb-2" style="font-size: 2rem;"></i>
-                                <h6>재고관리</h6>
-                                <small class="text-muted">실시간 재고 현황 및 자동 알림</small>
-                            </div>
-                            <div class="col-md-4">
-                                <i class="fas fa-shopping-cart text-warning mb-2" style="font-size: 2rem;"></i>
-                                <h6>주문관리</h6>
-                                <small class="text-muted">효율적인 주문 처리 및 추적</small>
-                            </div>
-                            <div class="col-md-4">
-                                <i class="fas fa-users text-info mb-2" style="font-size: 2rem;"></i>
-                                <h6>인사관리</h6>
-                                <small class="text-muted">직원 정보 및 급여 관리</small>
+                <div class="action-buttons">
+                    <% if (loggedInUser != null) { %>
+                        <a href="${pageContext.request.contextPath}/dashboard" class="btn action-btn login-btn">
+                            <i class="fas fa-tachometer-alt me-2"></i>대시보드로 이동
+                        </a>
+                        <p class="mt-3 text-muted">
+                            <i class="fas fa-user me-2"></i>
+                            <strong>${sessionScope.username}</strong>님으로 로그인되어 있습니다.
+                        </p>
+                    <% } else { %>
+                        <a href="${pageContext.request.contextPath}/login" class="btn action-btn login-btn">
+                            <i class="fas fa-sign-in-alt me-2"></i>로그인
+                        </a>
+                        <a href="${pageContext.request.contextPath}/signup" class="btn action-btn signup-btn">
+                            <i class="fas fa-user-plus me-2"></i>회원가입
+                        </a>
+                        <p class="mt-3 text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            서비스를 이용하려면 로그인이 필요합니다.
+                        </p>
+                    <% } %>
+                </div>
+                
+                <div class="info-card">
+                    <h4 class="mb-4">
+                        <i class="fas fa-star text-warning me-2"></i>주요 기능
+                    </h4>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="feature-item">
+                                <i class="fas fa-boxes fa-2x text-primary mb-3"></i>
+                                <h6>재고 관리</h6>
+                                <p class="text-muted">의료 물품의 효율적인 재고 관리</p>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- 시스템 정보 -->
-                    <div class="mt-4 pt-4 border-top">
-                        <small class="text-muted">시스템 정보</small><br>
-                        <div class="mt-2">
-                            <span class="badge bg-primary me-2">Apache Tomcat 10.1</span>
-                            <span class="badge bg-success me-2">Jakarta EE 10</span>
-                            <span class="badge bg-info">OpenJDK 21</span>
+                        <div class="col-md-4 mb-3">
+                            <div class="feature-item">
+                                <i class="fas fa-shopping-cart fa-2x text-success mb-3"></i>
+                                <h6>주문 관리</h6>
+                                <p class="text-muted">체계적인 주문 및 공급 관리</p>
+                            </div>
                         </div>
-                        
-                        <!-- 개발자 도구 링크 -->
-                        <div class="mt-3" style="opacity: 0.3; transition: opacity 0.3s ease;" 
-                             onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'">
-                            <small class="text-muted">개발자 도구: </small>
-                            <a href="<%= request.getContextPath() %>/dev" 
-                               class="btn btn-sm btn-outline-info me-2">
-                                <i class="fas fa-tools me-1"></i>개발자 도구
-                            </a>
-                            <a href="<%= request.getContextPath() %>/admin-create?key=MediFlow2024Admin" 
-                               class="btn btn-sm btn-outline-warning">
-                                <i class="fas fa-user-shield me-1"></i>관리자 생성
-                            </a>
+                        <div class="col-md-4 mb-3">
+                            <div class="feature-item">
+                                <i class="fas fa-users fa-2x text-info mb-3"></i>
+                                <h6>직원 관리</h6>
+                                <p class="text-muted">인사 및 급여 관리 시스템</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- 하단 -->
-    <footer class="text-center mt-5 pb-4">
-        <div class="container">
-            <small class="text-white-50">
-                <i class="fas fa-heartbeat me-1"></i>MediFlow - 의료 업무 흐름 관리 시스템 | 
-                <i class="fas fa-laptop-code me-1"></i>OpenJDK 21 + Tomcat 10.1 + Jakarta EE 9
-            </small>
-        </div>
-    </footer>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<%@ include file="jsp/common/footer.jsp" %>

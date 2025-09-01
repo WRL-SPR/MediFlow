@@ -29,7 +29,7 @@ public class UserDAO {
     }
     
     /**
-     * 사용자명으로 사용자 상세 정보 조회
+     * 사용자명으로 사용자 상세 정보 조회 (로그인용 최적화)
      */
     public User getUserByUsername(String username) {
         if (isEmptyString(username)) {
@@ -37,14 +37,11 @@ public class UserDAO {
             return null;
         }
         
-        String sql = "SELECT u.user_id, u.username, u.password, u.role, u.employee_id, " +
-                     "u.is_active, u.created_date, u.last_login_date, " +
-                     "e.name, e.email, e.phone, e.hire_date as birth, " +
-                     "d.dept_name as department, p.position_name as position " +
+        // 로그인 시 필요한 최소한의 정보만 조회 (성능 최적화)
+        String sql = "SELECT u.user_id, u.username, u.password, u.role, u.is_active, " +
+                     "e.name, e.email " +
                      "FROM users u " +
                      "LEFT JOIN employees e ON u.employee_id = e.employee_id " +
-                     "LEFT JOIN departments d ON e.department_id = d.department_id " +
-                     "LEFT JOIN positions p ON e.position_id = p.position_id " +
                      "WHERE u.username = ?";
         
         try (Connection conn = DBUtil.getConnection();
@@ -65,6 +62,37 @@ public class UserDAO {
         }
         
         System.out.println("[UserDAO] 사용자를 찾을 수 없음: " + username);
+        return null;
+    }
+
+    /**
+     * 로그인 후 추가 사용자 정보 조회 (필요시에만)
+     */
+    public User getFullUserInfo(int userId) {
+        String sql = "SELECT u.user_id, u.username, u.password, u.role, u.employee_id, " +
+                     "u.is_active, u.created_date, u.last_login_date, " +
+                     "e.name, e.email, e.phone, e.hire_date as birth, " +
+                     "d.dept_name as department, p.position_name as position " +
+                     "FROM users u " +
+                     "LEFT JOIN employees e ON u.employee_id = e.employee_id " +
+                     "LEFT JOIN departments d ON e.department_id = d.department_id " +
+                     "LEFT JOIN positions p ON e.position_id = p.position_id " +
+                     "WHERE u.user_id = ?";
+        
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+            
+            if (rs.next()) {
+                return buildUserFromResultSet(rs);
+            }
+            
+        } catch (SQLException e) {
+            System.err.println("[UserDAO] 전체 사용자 정보 조회 실패: " + e.getMessage());
+        }
+        
         return null;
     }
     
@@ -474,33 +502,6 @@ public class UserDAO {
     }
     
     /**
-     * 사용자 역할 변경 (ADMIN/MANAGER/STAFF 만 허용)
-     */
-    public boolean updateUserRole(String username, String role) {
-        if (isEmptyString(username) || isEmptyString(role)) {
-            return false;
-        }
-        String upper = role.trim().toUpperCase();
-        if (!("ADMIN".equals(upper) || "MANAGER".equals(upper) || "STAFF".equals(upper))) {
-            System.err.println("[UserDAO] 잘못된 역할: " + role);
-            return false;
-        }
-        String sql = "UPDATE users SET role = ? WHERE username = ?";
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, upper);
-            pstmt.setString(2, username.trim());
-            int updated = pstmt.executeUpdate();
-            boolean ok = updated > 0;
-            System.out.println("[UserDAO] 사용자 역할 변경: " + username + " → " + upper + " (" + (ok ? "성공" : "실패") + ")");
-            return ok;
-        } catch (SQLException e) {
-            System.err.println("[UserDAO] 사용자 역할 변경 실패: " + e.getMessage());
-            return false;
-        }
-    }
-    
-    /**
      * 사용자 검색 (관리자용)
      */
     public List<User> searchUsers(String searchTerm, String department, String role) {
@@ -610,33 +611,81 @@ public class UserDAO {
     // ==================== 유틸리티 메소드들 ====================
     
     /**
-     * ResultSet에서 User 객체 생성 (코드 중복 제거)
+     * ResultSet에서 User 객체 생성 (안전한 컬럼 접근)
      */
     private User buildUserFromResultSet(ResultSet rs) throws SQLException {
         User user = new User();
         
-        user.setUserId(Long.valueOf(rs.getInt("user_id")));
-        user.setUsername(rs.getString("username"));
-        user.setPassword(rs.getString("password"));
-        user.setRole(rs.getString("role"));
-        user.setName(rs.getString("name"));
+        // 기본 사용자 정보 (항상 존재)
+        user.setUserId(Long.valueOf(rs.getInt("USER_ID")));
+        user.setUsername(rs.getString("USERNAME"));
+        user.setPassword(rs.getString("PASSWORD"));
+        user.setRole(rs.getString("ROLE"));
         
-        // Date → String 변환
-        Date birthDate = rs.getDate("birth");
-        user.setBirth(birthDate != null ? DATE_FORMAT.format(birthDate) : null);
+        // 선택적 정보 (존재하지 않을 수 있음)
+        try {
+            user.setActive("Y".equals(rs.getString("IS_ACTIVE")));
+        } catch (SQLException e) {
+            user.setActive(true); // 기본값
+        }
         
-        user.setEmail(rs.getString("email"));
-        user.setPhone(rs.getString("phone"));
-        user.setDepartment(rs.getString("department"));
-        user.setPosition(rs.getString("position"));
+        try {
+            user.setName(rs.getString("NAME"));
+        } catch (SQLException e) {
+            user.setName(null);
+        }
         
-        // String → Long 변환 (직원ID)
-        String employeeIdStr = rs.getString("employee_id");
-        user.setEmployeeId(parseEmployeeId(employeeIdStr));
+        try {
+            user.setEmail(rs.getString("EMAIL"));
+        } catch (SQLException e) {
+            user.setEmail(null);
+        }
         
-        user.setActive("Y".equals(rs.getString("is_active")));
-        user.setCreatedDate(rs.getTimestamp("created_date"));
-        user.setLastLogin(rs.getTimestamp("last_login_date"));
+        try {
+            user.setPhone(rs.getString("PHONE"));
+        } catch (SQLException e) {
+            user.setPhone(null);
+        }
+        
+        try {
+            user.setDepartment(rs.getString("DEPARTMENT"));
+        } catch (SQLException e) {
+            user.setDepartment(null);
+        }
+        
+        try {
+            user.setPosition(rs.getString("POSITION"));
+        } catch (SQLException e) {
+            user.setPosition(null);
+        }
+        
+        try {
+            // birth 컬럼 (HIRE_DATE as BIRTH 별칭)
+            Date birthDate = rs.getDate("BIRTH");
+            user.setBirth(birthDate != null ? DATE_FORMAT.format(birthDate) : null);
+        } catch (SQLException e) {
+            user.setBirth(null);
+        }
+        
+        try {
+            // employee_id 처리
+            String employeeIdStr = rs.getString("EMPLOYEE_ID");
+            user.setEmployeeId(parseEmployeeId(employeeIdStr));
+        } catch (SQLException e) {
+            user.setEmployeeId(null);
+        }
+        
+        try {
+            user.setCreatedDate(rs.getTimestamp("CREATED_DATE"));
+        } catch (SQLException e) {
+            user.setCreatedDate(null);
+        }
+        
+        try {
+            user.setLastLogin(rs.getTimestamp("LAST_LOGIN_DATE"));
+        } catch (SQLException e) {
+            user.setLastLogin(null);
+        }
         
         return user;
     }

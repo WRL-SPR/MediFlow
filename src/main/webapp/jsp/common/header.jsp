@@ -3,6 +3,13 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
+<%@ page import="com.mediflow.model.*" %>
+<%@ page import="com.mediflow.dao.*" %>
+<%@ page import="java.util.*" %>
+<%@ page import="java.math.BigDecimal" %>
+<%@ page import="java.sql.Date" %>
+<%@ page import="java.sql.Timestamp" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -14,45 +21,50 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- 디자인 시스템 CSS -->
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/design-system.css">
     <!-- 공통 CSS -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/common.css">
     
     <style>
-        /* 현대적인 네비게이션 바 스타일 */
+        /* ERP 시스템에 최적화된 네비게이션 바 스타일 - 1280x1024 & 16:9 최적화 */
         .navbar {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            padding: 1rem 0;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 0;
+            min-height: 45px;
         }
         
         .navbar-brand {
-            font-size: 1.8rem;
+            font-size: 1.2rem;
             font-weight: 700;
             color: #ffffff !important;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
         }
         
         .navbar-brand:hover {
-            transform: translateY(-2px);
-            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            transform: translateY(-1px);
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
         }
         
         .navbar-nav .nav-link {
             color: rgba(255, 255, 255, 0.9) !important;
             font-weight: 500;
-            padding: 0.75rem 1.2rem !important;
-            margin: 0 0.2rem;
-            border-radius: 25px;
+            padding: 0.4rem 0.8rem !important;
+            margin: 0 0.1rem;
+            border-radius: 16px;
             transition: all 0.3s ease;
             position: relative;
+            white-space: nowrap;
+            font-size: 0.75rem;
         }
         
         .navbar-nav .nav-link:hover,
         .navbar-nav .nav-link.active {
             color: #ffffff !important;
             background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
         
         .navbar-nav .nav-link.active::after {
@@ -61,27 +73,29 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 30px;
-            height: 3px;
+            width: 20px;
+            height: 2px;
             background: #ffffff;
-            border-radius: 2px;
+            border-radius: 1px;
         }
         
         .dropdown-menu {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             border: none;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            padding: 1rem 0;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            padding: 0.6rem 0;
+            min-width: 160px;
         }
         
         .dropdown-item {
-            padding: 0.75rem 1.5rem;
+            padding: 0.5rem 1rem;
             color: #333;
             transition: all 0.3s ease;
-            border-radius: 8px;
-            margin: 0 0.5rem;
+            border-radius: 5px;
+            margin: 0 0.3rem;
+            font-size: 0.75rem;
         }
         
         .dropdown-item:hover {
@@ -90,67 +104,140 @@
             transform: translateX(5px);
         }
         
-        /* 사용자 상태 표시 스타일 */
+        /* 사용자 상태 표시 스타일 - 1280x1024 & 16:9 최적화 */
         .user-status {
             background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            padding: 0.5rem 0.8rem;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 140px;
+        }
+        
+        .user-status-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
         
         .user-status-icon {
-            width: 40px;
-            height: 40px;
+            width: 28px;
+            height: 28px;
             background: rgba(255, 255, 255, 0.2);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 0.5rem;
+            flex-shrink: 0;
         }
         
         .user-status-icon i {
             color: #ffffff;
-            font-size: 1.2rem;
+            font-size: 0.9rem;
         }
         
-        .user-status-text {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.9rem;
-            margin-bottom: 0.3rem;
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-width: 0;
         }
         
         .user-name {
             color: #ffffff;
             font-weight: 600;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         
-        .permission-status {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.8rem;
+        .user-role-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #2c3e50;
+            padding: 0.15rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            box-shadow: 0 1px 4px rgba(255, 215, 0, 0.3);
+            white-space: nowrap;
         }
         
-        .permission-icon {
-            color: #ffd700;
-            margin-right: 0.3rem;
+        .user-role-badge:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(255, 215, 0, 0.4);
         }
         
-        .user-role {
-            color: #ffd700;
-            font-weight: 600;
+        /* 반응형 디자인 - 1280x1024 & 16:9 최적화 */
+        @media (max-width: 1280px) {
+            .navbar-nav .nav-link {
+                padding: 0.5rem 0.9rem !important;
+                margin: 0 0.1rem;
+                font-size: 0.8rem;
+            }
+            
+            .user-status {
+                min-width: 160px;
+                padding: 0.7rem 1rem;
+            }
+            
+            .user-status-icon {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .user-name {
+                font-size: 0.85rem;
+            }
         }
         
-        /* 반응형 디자인 */
+        @media (max-width: 1200px) {
+            .navbar-nav .nav-link {
+                padding: 0.5rem 0.8rem !important;
+                margin: 0 0.1rem;
+                font-size: 0.75rem;
+            }
+            
+            .user-status {
+                min-width: 150px;
+                padding: 0.6rem 0.9rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .navbar-nav .nav-link {
+                padding: 0.4rem 0.7rem !important;
+                font-size: 0.7rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+            
+            .user-status {
+                min-width: 140px;
+                padding: 0.6rem 0.8rem;
+            }
+        }
+        
         @media (max-width: 768px) {
             .navbar-nav .nav-link {
                 padding: 0.5rem 1rem !important;
                 margin: 0.2rem 0;
+                text-align: center;
             }
             
             .user-status {
                 margin: 1rem 0;
                 text-align: center;
+                min-width: auto;
+            }
+            
+            .dropdown-menu {
+                min-width: 180px;
             }
         }
         
@@ -176,9 +263,130 @@
                 transform: translateY(0);
             }
         }
+        
+        /* ERP 시스템에 최적화된 메인 콘텐츠 영역 */
+        .main-content {
+            padding: 2rem 0;
+            min-height: calc(100vh - 140px);
+            background: #f8f9fa;
+        }
+        
+        /* ERP 시스템에 적합한 컨테이너 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .container-fluid {
+            padding: 0 2rem;
+        }
+        
+        /* ERP 시스템에 최적화된 테이블 스타일 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* ERP 시스템에 최적화된 폼 스타일 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input[type="text"], input[type="email"], input[type="tel"], 
+        input[type="number"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus,
+        input[type="number"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* ERP 시스템에 최적화된 버튼 스타일 */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: #ffffff;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: #ffffff;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
     </style>
 </head>
-<body data-context-path="${pageContext.request.contextPath}" data-warning-min="1"><%-- 테스트용 단축: 1분 --%>
+<body>
     <!-- 네비게이션 바 -->
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
@@ -201,35 +409,39 @@
                             <i class="fas fa-tachometer-alt me-1"></i>대시보드
                         </a>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle ${fn:contains(pageContext.request.requestURI, '/inventory') ? 'active' : ''}" 
-                           href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-boxes me-1"></i>물품관리
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory">재고 현황</a></li>
-                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory?action=add">품목 추가</a></li>
-                            <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory?action=low">재고 부족</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/order') ? 'active' : ''}" 
-                           href="${pageContext.request.contextPath}/order">
-                            <i class="fas fa-shopping-cart me-1"></i>주문관리
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/employee') ? 'active' : ''}" 
-                           href="${pageContext.request.contextPath}/employee">
-                            <i class="fas fa-users me-1"></i>직원관리
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/reports') ? 'active' : ''}" 
-                           href="${pageContext.request.contextPath}/reports">
-                            <i class="fas fa-chart-bar me-1"></i>리포트
-                        </a>
-                    </li>
+                    
+                    <!-- 로그인된 사용자만 접근 가능한 메뉴들 -->
+                    <c:if test="${not empty sessionScope.userId}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle ${fn:contains(pageContext.request.requestURI, '/inventory') ? 'active' : ''}" 
+                               href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-boxes me-1"></i>물품관리
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory">재고 현황</a></li>
+                                <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory?action=add">품목 추가</a></li>
+                                <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventory?action=low">재고 부족</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/order') ? 'active' : ''}" 
+                               href="${pageContext.request.contextPath}/order">
+                                <i class="fas fa-shopping-cart me-1"></i>주문관리
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/employee') ? 'active' : ''}" 
+                               href="${pageContext.request.contextPath}/employee">
+                                <i class="fas fa-users me-1"></i>직원관리
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${fn:contains(pageContext.request.requestURI, '/reports') ? 'active' : ''}" 
+                               href="${pageContext.request.contextPath}/reports">
+                                <i class="fas fa-chart-bar me-1"></i>리포트
+                            </a>
+                        </li>
+                    </c:if>
                 </ul>
                 
                 <!-- 사용자 상태 및 메뉴 -->
@@ -237,25 +449,21 @@
                     <div class="navbar-nav">
                         <!-- 사용자 상태 표시 -->
                         <div class="user-status me-3">
-                            <div class="user-status-icon">
-                                <i class="fas fa-user"></i>
-                            </div>
-                            <div class="user-status-text">
-                                현재 접속: <span class="user-name">${sessionScope.name}님</span>
-                            </div>
-                            <div class="permission-status">
-                                <i class="fas fa-shield-alt permission-icon"></i>
-                                권한: <span class="user-role">${sessionScope.role}</span>
-                            </div>
-                            <div class="session-remaining">
-                                <small class="text-light opacity-75" id="sessionRemaining" aria-live="polite"></small>
+                            <div class="user-status-header">
+                                <div class="user-status-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="user-info">
+                                    <div class="user-name">${sessionScope.username}님</div>
+                                    <div class="user-role-badge">${sessionScope.role}</div>
+                                </div>
                             </div>
                         </div>
                         
                         <!-- 사용자 드롭다운 메뉴 -->
                         <div class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle me-1"></i>${sessionScope.name}님
+                                <i class="fas fa-user-circle me-1"></i>${sessionScope.username}님
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><h6 class="dropdown-header">사용자 정보</h6></li>
@@ -278,18 +486,15 @@
                         <a class="nav-link" href="${pageContext.request.contextPath}/login">
                             <i class="fas fa-sign-in-alt me-1"></i>로그인
                         </a>
+                        <a class="nav-link" href="${pageContext.request.contextPath}/signup">
+                            <i class="fas fa-user-plus me-1"></i>회원가입
+                        </a>
                     </div>
                 </c:if>
             </div>
         </div>
     </nav>
     
-    <!-- 🔸추가 B: 로그인 상태에서만 세션 연장 모달/스크립트 로드 -->
-    <c:if test="${not empty sessionScope.userId}">
-        <jsp:include page="/jsp/common/session-extend-modal.jsp"/>
-        <script defer src="${pageContext.request.contextPath}/js/auth-session.js"></script>
-    </c:if>
-
     <!-- 메인 콘텐츠 시작 -->
     <main class="main-content">
         

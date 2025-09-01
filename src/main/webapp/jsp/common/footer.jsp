@@ -1,12 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
     </div> <!-- container-fluid 종료 -->
     
     <!-- Footer -->
@@ -74,12 +68,38 @@
                             </div>
                             <div class="info-item">
                                 <i class="fas fa-users"></i>
-                                <span>현재 접속: <strong>${sessionScope.username}님</strong></span>
+                                <span>현재 접속: 
+                                    <c:choose>
+                                        <c:when test="${not empty sessionScope.username}">
+                                            <strong>${sessionScope.username}님</strong>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <strong class="guest-text">로그인하지 않음</strong>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </span>
                             </div>
                             <div class="info-item">
                                 <i class="fas fa-shield-alt"></i>
-                                <span>권한: <strong class="role-badge">${sessionScope.userRole}</strong></span>
+                                <span>권한: 
+                                    <c:choose>
+                                        <c:when test="${not empty sessionScope.role}">
+                                            <strong class="role-badge">${sessionScope.role}</strong>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <strong class="guest-text">게스트</strong>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </span>
                             </div>
+                            
+                            <!-- 디버깅 정보 (개발 중에만 표시) -->
+                            <c:if test="${not empty sessionScope.userId}">
+                                <div class="info-item" style="font-size: 0.8rem; color: #95a5a6;">
+                                    <i class="fas fa-bug"></i>
+                                    <span>세션 정보: userId=${sessionScope.userId}, role=${sessionScope.role}</span>
+                                </div>
+                            </c:if>
                         </div>
                     </div>
                 </div>
@@ -170,12 +190,13 @@
     <script src="${pageContext.request.contextPath}/js/common.js"></script>
     
     <style>
-        /* 현대적인 푸터 스타일 */
+        /* ERP 시스템에 최적화된 푸터 스타일 */
         .modern-footer {
             background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
             color: #ecf0f1;
             position: relative;
             overflow: hidden;
+            margin-top: 3rem;
         }
         
         .modern-footer::before {
@@ -220,6 +241,7 @@
             color: #bdc3c7;
             line-height: 1.6;
             margin-bottom: 1.5rem;
+            font-size: 0.95rem;
         }
         
         .footer-title {
@@ -257,6 +279,7 @@
             transition: all 0.3s ease;
             display: inline-block;
             padding: 0.2rem 0;
+            font-size: 0.9rem;
         }
         
         .footer-links a:hover {
@@ -286,51 +309,58 @@
         .social-link:hover {
             background: #3498db;
             color: #ffffff;
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(52, 152, 219, 0.4);
         }
         
         .system-info {
-            margin-top: 1rem;
+            margin-top: 0.6rem;
         }
         
         .info-item {
             display: flex;
             align-items: center;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.4rem;
             color: #bdc3c7;
+            font-size: 0.7rem;
         }
         
         .info-item i {
             color: #3498db;
-            margin-right: 0.8rem;
-            width: 20px;
+            margin-right: 0.4rem;
+            width: 15px;
             text-align: center;
         }
         
         .role-badge {
             background: linear-gradient(135deg, #e74c3c, #c0392b);
             color: #ffffff;
-            padding: 0.2rem 0.6rem;
-            border-radius: 15px;
-            font-size: 0.8rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.6rem;
             font-weight: 600;
+        }
+        
+        .guest-text {
+            color: #95a5a6;
+            font-style: italic;
+            font-size: 0.7rem;
         }
         
         .footer-divider {
             height: 1px;
             background: linear-gradient(90deg, transparent, #34495e, transparent);
-            margin: 2rem 0;
+            margin: 1rem 0;
         }
         
         .copyright {
             color: #95a5a6;
-            font-size: 0.9rem;
+            font-size: 0.7rem;
         }
         
         .footer-bottom-links {
             display: flex;
-            gap: 1.5rem;
+            gap: 1rem;
             justify-content: flex-end;
             align-items: center;
         }
@@ -338,7 +368,7 @@
         .footer-bottom-links a {
             color: #95a5a6;
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.7rem;
             transition: color 0.3s ease;
         }
         
@@ -355,19 +385,54 @@
             color: #c0392b !important;
         }
         
-        /* 반응형 디자인 */
-        @media (max-width: 768px) {
+        /* ERP 시스템에 최적화된 반응형 디자인 - 1280x1024 & 16:9 최적화 */
+        @media (max-width: 1280px) {
             .footer-bottom-links {
-                justify-content: center;
-                margin-top: 1rem;
+                gap: 1rem;
             }
             
-            .social-links {
-                justify-content: center;
+            .brand-logo {
+                font-size: 1.5rem;
+            }
+            
+            .brand-text {
+                font-size: 1.4rem;
+            }
+            
+            .brand-description {
+                font-size: 0.8rem;
+                margin-bottom: 1rem;
+            }
+            
+            .footer-title {
+                font-size: 0.95rem;
+            }
+            
+            .footer-links a {
+                font-size: 0.75rem;
             }
             
             .info-item {
-                justify-content: center;
+                font-size: 0.75rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .footer-bottom-links {
+                gap: 1rem;
+            }
+            
+            .brand-logo {
+                font-size: 1.4rem;
+            }
+            
+            .brand-text {
+                font-size: 1.3rem;
+            }
+            
+            .modern-footer {
+                margin-top: 1.5rem;
             }
         }
         
@@ -471,5 +536,3 @@
             }
         });
     </script>
-</body>
-</html>

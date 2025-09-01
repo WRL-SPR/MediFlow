@@ -1,9 +1,11 @@
-/* /webapp/css/auth.css */
+/* ===== MediFlow 인증 시스템 CSS ===== */
+/* 디자인 시스템 파일 import */
+@import url('./design-system.css');
 
 .auth-page {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--bg-gradient-secondary);
     min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: var(--font-family-sans);
 }
 
 .auth-wrap {
@@ -24,15 +26,15 @@
 }
 
 .card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 2rem;
+    background: var(--bg-gradient-secondary);
+    color: var(--text-inverse);
+    padding: var(--spacing-8);
     text-align: center;
 }
 
 .auth-head {
     margin: 0;
-    font-size: 1.8rem;
+    font-size: 1.1rem;
     font-weight: 600;
 }
 
@@ -60,12 +62,12 @@
 }
 
 .section-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin: 2rem 0 1rem 0;
-    color: #333;
-    border-bottom: 2px solid #667eea;
-    padding-bottom: 0.5rem;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    margin: var(--spacing-8) 0 var(--spacing-4) 0;
+    color: var(--text-secondary);
+    border-bottom: var(--border-width-normal) solid var(--primary-600);
+    padding-bottom: var(--spacing-2);
 }
 
 .form-grid {

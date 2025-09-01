@@ -133,6 +133,17 @@ public class Employee {
         return empNo + " - " + name;
     }
     
+    // 부서명과 직책명을 가져오는 메서드 추가 (JSP에서 사용)
+    public String getDepartmentName() {
+        // 실제로는 Department 객체를 조인해서 가져와야 하지만, 임시로 null 반환
+        return null;
+    }
+    
+    public String getPositionName() {
+        // 실제로는 Position 객체를 조인해서 가져와야 하지만, 임시로 null 반환
+        return null;
+    }
+    
     @Override
     public String toString() {
         return "Employee{" +

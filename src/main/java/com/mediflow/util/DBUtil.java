@@ -18,6 +18,11 @@ public final class DBUtil {
     private static final int INITIAL_POOL_SIZE = 5;
     private static final int MAX_POOL_SIZE = 20;
     private static final int CONNECTION_TIMEOUT = 30; // seconds
+    private static final int QUERY_TIMEOUT = 60; // seconds
+    
+    // 성능 모니터링 변수
+    private static long totalConnectionTime = 0;
+    private static int connectionCount = 0;
     
     // 정적 초기화 블록
     static {

@@ -1,418 +1,775 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%@ page import="com.mediflow.util.SessionUtil" %>
-<%@ page import="com.mediflow.model.User" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%
-    // 이미 로그인된 사용자는 대시보드로 리다이렉트
-    User loggedInUser = SessionUtil.getLoggedInUser(request);
-    if (loggedInUser != null) {
-        response.sendRedirect(request.getContextPath() + "/dashboard");
-        return;
-    }
-    
-    // 파라미터 받기
-    String action = request.getParameter("action");
-    String message = request.getParameter("message");
-    String error = request.getParameter("error");
-    boolean isLoginForm = "form".equals(action);
-    
-    // 제목 설정
-    String pageTitle = isLoginForm ? "로그인" : "MediFlow 접근";
-%>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title><%= pageTitle %> | MediFlow</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 | MediFlow</title>
+    
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-        
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0;
-            padding: 20px;
-        }
-        
-        .login-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 0;
-            width: 100%;
-            max-width: 440px;
-            overflow: hidden;
-            animation: slideUp 0.6s ease-out;
-        }
-        
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .login-header {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            color: white;
-            text-align: center;
-            padding: 2rem;
-            margin-bottom: 0;
-        }
-        
-        .login-header .brand-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            display: block;
-            opacity: 0.9;
-        }
-        
-        .login-header h1 {
-            font-size: 1.75rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-        
-        .login-header p {
-            opacity: 0.9;
-            margin: 0;
-            font-weight: 300;
-        }
-        
-        .login-form {
-            padding: 2.5rem 2rem;
-        }
-        
-        .form-floating {
-            margin-bottom: 1.5rem;
-        }
-        
-        .form-floating > .form-control {
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            height: 56px;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            background-color: #fafafa;
-        }
-        
-        .form-floating > .form-control:focus {
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-            background-color: #ffffff;
-        }
-        
-        .form-floating > label {
-            color: #6b7280;
-            font-weight: 400;
-        }
-        
-        .btn-login {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            border: none;
-            border-radius: 12px;
-            height: 56px;
-            font-weight: 600;
-            font-size: 1rem;
-            color: white;
-            width: 100%;
-            margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .btn-login:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
-            color: white;
-        }
-        
-        .btn-login:active {
-            transform: translateY(0);
-        }
-        
-        .btn-demo {
-            background: transparent;
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            height: 48px;
-            font-weight: 500;
-            color: #6b7280;
-            width: 100%;
-            margin-bottom: 1rem;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-demo:hover {
-            border-color: #4f46e5;
-            color: #4f46e5;
-            background-color: rgba(79, 70, 229, 0.05);
-        }
-        
-        .divider {
-            display: flex;
-            align-items: center;
-            margin: 2rem 0 1.5rem 0;
-            color: #9ca3af;
-            font-size: 0.875rem;
-        }
-        
-        .divider::before,
-        .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: #e5e7eb;
-        }
-        
-        .divider span {
-            padding: 0 1rem;
-        }
-        
-        .alert {
-            border-radius: 12px;
-            border: none;
-            margin-bottom: 1.5rem;
-            padding: 1rem 1.25rem;
-            font-weight: 500;
-        }
-        
-        .alert-success {
-            background-color: rgba(34, 197, 94, 0.1);
-            color: #16a34a;
-        }
-        
-        .alert-danger {
-            background-color: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-        }
-        
-        .footer-links {
-            text-align: center;
-            padding-top: 1.5rem;
-            border-top: 1px solid #e5e7eb;
-        }
-        
-        .footer-links a {
-            color: #6b7280;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s ease;
-        }
-        
-        .footer-links a:hover {
-            color: #4f46e5;
-        }
-        
-        .demo-info {
-            background: rgba(79, 70, 229, 0.05);
-            border-radius: 12px;
-            padding: 1rem;
-            margin-top: 1rem;
-            font-size: 0.875rem;
-            color: #4f46e5;
-            text-align: center;
-        }
-        
-        .back-to-home {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-            color: white;
-            padding: 12px 20px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1rem;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
-            z-index: 1000;
-            transition: all 0.3s ease;
-            border: 2px solid rgba(255,255,255,0.2);
-            cursor: pointer;
-        }
-        
-        .back-to-home:hover {
-            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
-            border-color: rgba(255,255,255,0.3);
-        }
-        
-        @media (max-width: 576px) {
-            .login-container {
-                margin: 10px;
-                border-radius: 16px;
-            }
-            
-            .login-form {
-                padding: 2rem 1.5rem;
-            }
-        }
-    </style>
+    
+    <!-- MediFlow 통합 디자인 시스템 -->
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/design-system.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components.css">
 </head>
-<body>
-    <!-- 홈으로 돌아가기 링크 -->
-    <a href="javascript:void(0)" onclick="goHome()" class="back-to-home">
-        <i class="fas fa-home me-1"></i>홈으로
-    </a>
-
-    <div class="login-container">
-        <!-- 헤더 -->
-        <div class="login-header">
-            <i class="fas fa-heartbeat brand-icon"></i>
-            <h1>MediFlow</h1>
-            <p>의료 업무 흐름 관리 시스템</p>
-        </div>
-        
-        <!-- 로그인 폼 -->
-        <div class="login-form">
-            <!-- 로그인 폼 위에 성공 메시지 표시 -->
-            <c:if test="${not empty success}">
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
-                    <c:out value="${success}"/>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </c:if>
-            
-            <% if (request.getAttribute("message") != null && !request.getAttribute("message").toString().isEmpty()) { %>
-                <div class="alert alert-success">
-                    <i class="fas fa-check-circle me-2"></i><%= request.getAttribute("message") %>
-                </div>
-            <% } %>
-            
-            <% if (request.getParameter("success") != null && !request.getParameter("success").isEmpty()) { %>
-                <div class="alert alert-success">
-                    <i class="fas fa-check-circle me-2"></i><%= request.getParameter("success") %>
-                </div>
-            <% } %>
-            
-            <% if (request.getAttribute("error") != null && !request.getAttribute("error").toString().isEmpty()) { %>
-                <div class="alert alert-danger">
-                    <i class="fas fa-exclamation-triangle me-2"></i><%= request.getAttribute("error") %>
-                </div>
-            <% } %>
-            
-            <% if (request.getParameter("error") != null && !request.getParameter("error").isEmpty()) { %>
-                <div class="alert alert-danger">
-                    <i class="fas fa-exclamation-triangle me-2"></i><%= request.getParameter("error") %>
-                </div>
-            <% } %>
-            
-            <form action="<%= request.getContextPath() %>/login" method="post">
-                <input type="hidden" name="action" value="login">
-                <input type="hidden" name="csrf" value="${requestScope.CSRF_TOKEN}">
-                
-                <div class="form-floating">
-                    <input type="text" class="form-control" id="username" name="username" 
-                           placeholder="아이디를 입력하세요" required>
-                    <label for="username">아이디</label>
-                </div>
-                
-                <div class="form-floating">
-                    <input type="password" class="form-control" id="password" name="password" 
-                           placeholder="비밀번호를 입력하세요" required>
-                    <label for="password">비밀번호</label>
-                </div>
-                
-                <button type="submit" class="btn btn-login">
-                    <i class="fas fa-sign-in-alt me-2"></i>로그인
-                </button>
-            </form>
-            
-
-            
-            <!-- 하단 링크 -->
-            <div class="footer-links">
-                아직 계정이 없으신가요? 
-                <a href="<%= request.getContextPath() %>/signup">회원가입</a>
-                <span class="mx-2">|</span>
-                비밀번호를 잊으셨나요? 
-                <a href="<%= request.getContextPath() %>/login?action=forgot">도움말</a>
-            </div>
+<body class="auth-body">
+    <!-- 배경 패턴 -->
+    <div class="auth-background">
+        <div class="pattern-grid"></div>
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 메인 콘텐츠 -->
+    <div class="auth-container">
+        <!-- 로고와 폼을 가로로 배치하는 컨테이너 -->
+        <div class="auth-content-wrapper">
+            <!-- 로고 섹션 -->
+            <div class="auth-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h1 class="logo-text">MediFlow</h1>
+                <p class="logo-subtitle">의료용품 ERP 시스템</p>
+            </div>
+
+            <!-- 로그인 폼 -->
+            <div class="auth-form-container">
+            <div class="auth-form-header">
+                <h2>로그인</h2>
+                <p>MediFlow 시스템에 접속하세요</p>
+            </div>
+
+            <!-- 오류 메시지 -->
+            <c:if test="${param.error != null}">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>
+                        <c:choose>
+                            <c:when test="${param.error == 'invalid'}">아이디 또는 비밀번호가 올바르지 않습니다.</c:when>
+                            <c:when test="${param.error == 'locked'}">계정이 잠겼습니다. 관리자에게 문의하세요.</c:when>
+                            <c:when test="${param.error == 'expired'}">세션이 만료되었습니다. 다시 로그인해주세요.</c:when>
+                            <c:otherwise>로그인 중 오류가 발생했습니다.</c:otherwise>
+                        </c:choose>
+                    </span>
+                </div>
+            </c:if>
+
+            <!-- 성공 메시지 -->
+            <c:if test="${param.success != null}">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span>
+                        <c:choose>
+                            <c:when test="${param.success == 'logout'}">로그아웃되었습니다.</c:when>
+                            <c:when test="${param.success == 'registered'}">회원가입이 완료되었습니다. 로그인해주세요.</c:when>
+                            <c:otherwise>작업이 완료되었습니다.</c:otherwise>
+                        </c:choose>
+                    </span>
+                </div>
+            </c:if>
+
+            <form class="auth-form" method="post" action="${pageContext.request.contextPath}/login" id="loginForm">
+                <!-- CSRF 토큰 -->
+                <input type="hidden" name="csrf" value="${sessionScope['CSRF_TOKEN']}">
+                
+                <!-- 아이디 입력 -->
+                <div class="form-group">
+                    <label for="username" class="form-label">아이디</label>
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" 
+                               id="username" 
+                               name="username" 
+                               class="form-control" 
+                               placeholder="아이디를 입력하세요"
+                               required
+                               autocomplete="username">
+                    </div>
+                </div>
+
+                <!-- 비밀번호 입력 -->
+                <div class="form-group">
+                    <label for="password" class="form-label">비밀번호</label>
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" 
+                               id="password" 
+                               name="password" 
+                               class="form-control" 
+                               placeholder="비밀번호를 입력하세요"
+                               required
+                               autocomplete="current-password">
+                        <button type="button" class="password-toggle" id="passwordToggle" aria-label="비밀번호 표시/숨김">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 추가 옵션 -->
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="remember">
+                        <span class="checkmark"></span>
+                        로그인 상태 유지
+                    </label>
+                    <a href="${pageContext.request.contextPath}/auth/forgot-password" class="forgot-link">비밀번호 찾기</a>
+                </div>
+
+                <!-- 로그인 버튼 -->
+                <button type="submit" class="btn btn-primary btn-lg auth-submit" id="loginButton">
+                    <span class="btn-text">로그인</span>
+                    <span class="btn-loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        로그인 중...
+                    </span>
+                </button>
+            </form>
+
+            <!-- 추가 링크 -->
+            <div class="auth-links">
+                <p>계정이 없으신가요? 
+                    <a href="${pageContext.request.contextPath}/auth/signup" class="link-primary">회원가입</a>
+                </p>
+            </div>
+
+            <!-- 개발자 접근 (개발 환경에서만) -->
+            <c:if test="${pageContext.request.serverName == 'localhost' || pageContext.request.serverName == '127.0.0.1'}">
+            <div class="dev-access">
+                <details>
+                    <summary>개발자 접근</summary>
+                    <div class="dev-buttons">
+                                        <a href="${pageContext.request.contextPath}/dev?role=ADMIN" class="btn btn-sm btn-outline">관리자 로그인</a>
+                <a href="${pageContext.request.contextPath}/dev?role=USER" class="btn btn-sm btn-outline">일반 사용자 로그인</a>
+                    </div>
+                </details>
+            </div>
+            </c:if>
+        </div>
+        </div>
+
+        <!-- 푸터 -->
+        <div class="auth-footer">
+            <p>&copy; 2024 MediFlow. All rights reserved.</p>
+            <p>의료용품 ERP 시스템</p>
+        </div>
+    </div>
+
+    <!-- 로그인 페이지 전용 스타일 -->
+    <style>
+    /* 인증 페이지 배경 */
+    .auth-body {
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--primary-50) 0%, var(--medical-50) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--spacing-6);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* 배경 패턴 */
+    .auth-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+    }
+
+    .pattern-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: 
+            linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+
+    .floating-shapes {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-100), var(--medical-100));
+        opacity: 0.1;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .shape-1 {
+        width: 100px;
+        height: 100px;
+        top: 20%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .shape-2 {
+        width: 150px;
+        height: 150px;
+        top: 60%;
+        right: 15%;
+        animation-delay: 2s;
+    }
+
+    .shape-3 {
+        width: 80px;
+        height: 80px;
+        bottom: 20%;
+        left: 20%;
+        animation-delay: 4s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    /* 인증 컨테이너 */
+    .auth-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1200px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-8);
+        padding: var(--spacing-8) 0;
+    }
+
+    /* 로고와 폼을 가로로 배치하는 내부 컨테이너 */
+    .auth-content-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-16);
+        align-items: center;
+        width: 100%;
+        max-width: 1000px;
+    }
+
+    /* 로고 섹션 */
+    .auth-logo {
+        text-align: center;
+        color: var(--text-primary);
+    }
+
+    .logo-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto var(--spacing-6);
+        background: var(--bg-gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-5xl);
+        color: var(--text-inverse);
+        box-shadow: var(--shadow-2xl);
+    }
+
+    .logo-text {
+        font-size: var(--font-size-5xl);
+        font-weight: var(--font-weight-bold);
+        margin: 0 0 var(--spacing-2) 0;
+        background: var(--bg-gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .logo-subtitle {
+        font-size: var(--font-size-xl);
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* 인증 폼 컨테이너 */
+    .auth-form-container {
+        background: var(--bg-primary);
+        padding: var(--spacing-8);
+        border-radius: var(--border-radius-2xl);
+        box-shadow: var(--shadow-2xl);
+        border: 1px solid var(--border-color-light);
+    }
+
+    .auth-form-header {
+        text-align: center;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .auth-form-header h2 {
+        font-size: var(--font-size-3xl);
+        font-weight: var(--font-weight-bold);
+        margin: 0 0 var(--spacing-2) 0;
+        color: var(--text-primary);
+    }
+
+    .auth-form-header p {
+        font-size: var(--font-size-lg);
+        color: var(--text-tertiary);
+        margin: 0;
+    }
+
+    /* 인증 폼 */
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-6);
+    }
+
+    /* 입력 그룹 */
+    .input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: var(--spacing-4);
+        color: var(--text-tertiary);
+        z-index: 1;
+    }
+
+    .input-group .form-control {
+        padding-left: calc(var(--spacing-4) + 20px);
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: var(--spacing-4);
+        background: none;
+        border: none;
+        color: var(--text-tertiary);
+        cursor: pointer;
+        padding: var(--spacing-2);
+        border-radius: var(--border-radius-md);
+        transition: var(--transition-colors);
+    }
+
+    .password-toggle:hover {
+        color: var(--text-primary);
+        background: var(--bg-secondary);
+    }
+
+    /* 폼 옵션 */
+    .form-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: var(--spacing-2);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-2);
+        cursor: pointer;
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        display: none;
+    }
+
+    .checkmark {
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--border-color-medium);
+        border-radius: var(--border-radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-colors);
+    }
+
+    .checkbox-label input[type="checkbox"]:checked + .checkmark {
+        background: var(--primary-600);
+        border-color: var(--primary-600);
+        color: var(--text-inverse);
+    }
+
+    .checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+        content: '✓';
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .forgot-link {
+        color: var(--text-link);
+        text-decoration: none;
+        font-size: var(--font-size-sm);
+        transition: var(--transition-colors);
+    }
+
+    .forgot-link:hover {
+        color: var(--text-link-hover);
+    }
+
+    /* 로그인 버튼 */
+    .auth-submit {
+        width: 100%;
+        padding: var(--spacing-4);
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-semibold);
+        margin-top: var(--spacing-4);
+    }
+
+    .btn-loading {
+        display: none;
+    }
+
+    .btn-loading.show {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-2);
+    }
+
+    /* 추가 링크 */
+    .auth-links {
+        text-align: center;
+        margin-top: var(--spacing-6);
+        padding-top: var(--spacing-6);
+        border-top: 1px solid var(--border-color-light);
+    }
+
+    .auth-links p {
+        margin: 0;
+        color: var(--text-secondary);
+    }
+
+    .link-primary {
+        color: var(--text-link);
+        text-decoration: none;
+        font-weight: var(--font-weight-medium);
+        transition: var(--transition-colors);
+    }
+
+    .link-primary:hover {
+        color: var(--text-link-hover);
+    }
+
+    /* 개발자 접근 */
+    .dev-access {
+        margin-top: var(--spacing-6);
+        padding-top: var(--spacing-6);
+        border-top: 1px solid var(--border-color-light);
+    }
+
+    .dev-access summary {
+        cursor: pointer;
+        color: var(--text-tertiary);
+        font-size: var(--font-size-sm);
+        text-align: center;
+        margin-bottom: var(--spacing-3);
+    }
+
+    .dev-buttons {
+        display: flex;
+        gap: var(--spacing-3);
+        justify-content: center;
+    }
+
+    /* 푸터 */
+    .auth-footer {
+        position: relative;
+        margin-top: var(--spacing-8);
+        text-align: center;
+        color: var(--text-tertiary);
+        font-size: var(--font-size-sm);
+        z-index: 2;
+    }
+
+    .auth-footer p {
+        margin: var(--spacing-1) 0;
+    }
+
+    /* 반응형 */
+    @media (max-width: 1024px) {
+        .auth-content-wrapper {
+            grid-template-columns: 1fr;
+            gap: var(--spacing-8);
+        }
+        
+        .auth-logo {
+            order: 1;
+        }
+        
+        .auth-form-container {
+            order: 2;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .auth-body {
+            padding: var(--spacing-4);
+        }
+        
+        .auth-form-container {
+            padding: var(--spacing-6);
+        }
+        
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            font-size: var(--font-size-4xl);
+        }
+        
+        .logo-text {
+            font-size: var(--font-size-4xl);
+        }
+        
+        .form-options {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--spacing-3);
+        }
+    }
+    </style>
+
+    <!-- 로그인 페이지 JavaScript -->
     <script>
-        // 홈으로 이동하는 함수 (강화된 버전)
-        function goHome() {
-            console.log('홈으로 이동 시도...');
-            console.log('현재 URL:', window.location.href);
+    // 전역 변수로 이벤트 등록 상태 관리
+    let isFormSubmitted = false;
+    let isEventHandlersRegistered = false;
+    
+    // 이벤트 핸들러 등록 (한 번만 실행되도록 보장)
+    function initializeLoginForm() {
+        if (isEventHandlersRegistered) {
+            console.log('이벤트 핸들러가 이미 등록되어 있습니다.');
+            return;
+        }
+        
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = document.getElementById('loginButton');
+        const passwordToggle = document.getElementById('passwordToggle');
+        const passwordInput = document.getElementById('password');
+        const rememberCheckbox = document.getElementById('remember');
+
+        if (!loginForm || !loginButton) {
+            console.error('필수 요소를 찾을 수 없습니다.');
+            return;
+        }
+
+        // 비밀번호 표시/숨김 토글
+        passwordToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
             
-            // 여러 방법으로 홈 페이지로 이동 시도
-            try {
-                // 방법 1: 직접 이동
-                window.location.href = 'http://localhost:8080/MediFlow/index.jsp';
-            } catch (e) {
-                console.error('방법 1 실패:', e);
-                try {
-                    // 방법 2: replace 사용
-                    window.location.replace('http://localhost:8080/MediFlow/index.jsp');
-                } catch (e2) {
-                    console.error('방법 2 실패:', e2);
-                    // 방법 3: 폼 제출
-                    const form = document.createElement('form');
-                    form.method = 'GET';
-                    form.action = 'http://localhost:8080/MediFlow/index.jsp';
-                    document.body.appendChild(form);
-                    form.submit();
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        });
+
+        // 폼 제출 처리 (CSRF 토큰 문제 해결)
+        loginForm.addEventListener('submit', function(e) {
+            // 이미 제출 중이면 무시
+            if (isFormSubmitted) {
+                console.log('이미 로그인 요청이 진행 중입니다.');
+                e.preventDefault();
+                return false;
+            }
+            
+            // 폼 유효성 검사
+            if (!validateForm()) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // 제출 상태 설정
+            isFormSubmitted = true;
+            
+            // 로딩 상태 표시
+            const btnText = loginButton.querySelector('.btn-text');
+            const btnLoading = loginButton.querySelector('.btn-loading');
+            
+            if (btnText && btnLoading) {
+                btnText.style.display = 'none';
+                btnLoading.style.display = 'inline-flex';
+            }
+            
+            loginButton.disabled = true;
+            
+            console.log('로그인 폼 제출 시작 - CSRF 토큰:', document.querySelector('input[name="csrf"]').value);
+            
+            // 폼 제출 허용 (기존 HTML 폼 제출 방식 사용)
+            // CSRF 토큰이 자동으로 전달됨
+            
+            // 로딩 상태 관리를 위한 타이머 설정
+            setTimeout(() => {
+                // 10초 후에도 페이지가 변경되지 않으면 로딩 상태 해제
+                if (isFormSubmitted) {
+                    console.log('로그인 응답 대기 시간 초과');
+                    resetLoginForm();
                 }
+            }, 10000);
+        });
+
+        // 엔터 키로 로그인 (중복 방지)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !loginButton.disabled && !isFormSubmitted) {
+                // 폼 제출 트리거
+                loginForm.requestSubmit();
+            }
+        });
+
+        // 자동완성 방지
+        const inputs = loginForm.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.setAttribute('autocomplete', 'off');
+        });
+
+        // 비밀번호 필드는 current-password로 설정
+        passwordInput.setAttribute('autocomplete', 'current-password');
+        
+        // 실시간 유효성 검사
+        inputs.forEach(input => {
+            input.addEventListener('input', function(e) {
+                if (this.validationTimer) {
+                    clearTimeout(this.validationTimer);
+                }
+                
+                this.validationTimer = setTimeout(() => {
+                    validateField(this);
+                }, 300);
+            });
+        });
+        
+        // 이벤트 핸들러 등록 완료 표시
+        isEventHandlersRegistered = true;
+        console.log('로그인 폼 이벤트 핸들러 등록 완료');
+    }
+    
+    // 폼 상태 초기화
+    function resetLoginForm() {
+        const loginButton = document.getElementById('loginButton');
+        const btnText = loginButton.querySelector('.btn-text');
+        const btnLoading = loginButton.querySelector('.btn-loading');
+        
+        if (btnText && btnLoading) {
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+        }
+        
+        loginButton.disabled = false;
+        isFormSubmitted = false;
+    }
+    
+    // 폼 전체 유효성 검사
+    function validateForm() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        
+        // 기존 에러 메시지 제거
+        clearAllErrors();
+        
+        let isValid = true;
+        
+        if (username.length < 3) {
+            showFieldError('username', '아이디는 3자 이상이어야 합니다.');
+            isValid = false;
+        }
+        
+        if (password.length < 6) {
+            showFieldError('password', '비밀번호는 6자 이상이어야 합니다.');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // 필드별 유효성 검사
+    function validateField(field) {
+        const value = field.value.trim();
+        let isValid = true;
+        let errorMessage = '';
+        
+        if (field.id === 'username') {
+            if (value.length < 3) {
+                isValid = false;
+                errorMessage = '아이디는 3자 이상이어야 합니다.';
+            }
+        } else if (field.id === 'password') {
+            if (value.length < 6) {
+                isValid = false;
+                errorMessage = '비밀번호는 6자 이상이어야 합니다.';
             }
         }
         
-        // 폼 제출 시 로딩 효과
-        document.querySelector('form').addEventListener('submit', function(e) {
-            const button = this.querySelector('.btn-login');
-            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>로그인 중...';
-            button.disabled = true;
-        });
+        if (!isValid) {
+            showFieldError(field.id, errorMessage);
+        } else {
+            clearFieldError(field.id);
+        }
         
-        // 아이디 입력 시 자동 포커스
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('=== 로그인 페이지 로드 완료 ===');
-            console.log('현재 페이지 URL:', window.location.href);
-            console.log('페이지 제목:', document.title);
-            console.log('홈 버튼 요소:', document.querySelector('.back-to-home'));
-            
-            // 홈 버튼에 추가 이벤트 리스너
-            const homeButton = document.querySelector('.back-to-home');
-            if (homeButton) {
-                console.log('홈 버튼 이벤트 리스너 추가됨');
-                homeButton.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    console.log('홈 버튼 클릭됨!');
-                    goHome();
-                });
-            }
-            
-            document.getElementById('username').focus();
-        });
+        return isValid;
+    }
+    
+    // 필드 에러 표시
+    function showFieldError(fieldId, message) {
+        const field = document.getElementById(fieldId);
+        if (!field) return;
         
-        // Enter 키로 폼 제출
-        document.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.querySelector('form').submit();
-            }
-        });
+        // 기존 에러 제거
+        clearFieldError(fieldId);
         
-
+        const error = document.createElement('div');
+        error.className = 'field-error text-danger mt-1';
+        error.id = `error-${fieldId}`;
+        error.textContent = message;
+        
+        field.parentNode.appendChild(error);
+    }
+    
+    // 필드 에러 제거
+    function clearFieldError(fieldId) {
+        const error = document.getElementById(`error-${fieldId}`);
+        if (error) {
+            error.remove();
+        }
+    }
+    
+    // 모든 에러 제거
+    function clearAllErrors() {
+        const errors = document.querySelectorAll('.field-error');
+        errors.forEach(error => error.remove());
+    }
+    
+    // 페이지 로드 시 초기화 (한 번만 실행)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeLoginForm);
+    } else {
+        // DOM이 이미 로드된 경우
+        initializeLoginForm();
+    }
     </script>
 </body>
 </html>

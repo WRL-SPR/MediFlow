@@ -72,20 +72,20 @@ public class InventoryServlet extends HttpServlet {
     
     private void handleItemList(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createItemListPage(req));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/inventory/item-list.jsp").forward(req, resp);
     }
     
     private void handleLowStock(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createLowStockPage(req));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/inventory/low-stock.jsp").forward(req, resp);
     }
     
     private void handleAddItem(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createAddItemPage(req));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/inventory/item-form.jsp").forward(req, resp);
     }
     
     private List<Map<String, Object>> createSampleMovements() {

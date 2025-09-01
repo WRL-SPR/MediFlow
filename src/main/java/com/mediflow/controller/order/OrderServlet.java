@@ -53,20 +53,20 @@ public class OrderServlet extends HttpServlet {
     
     private void handleOrderList(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("주문 목록", "전체 주문 내역을 조회합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/order/order-list.jsp").forward(req, resp);
     }
     
     private void handlePendingOrders(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("승인 대기 주문", "승인이 필요한 주문들을 관리합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/order/pending-orders.jsp").forward(req, resp);
     }
     
     private void handleCreateOrder(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("주문 생성", "새로운 주문을 생성합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/order/order-form.jsp").forward(req, resp);
     }
     
     private String createOrderMainPage(HttpServletRequest req) {

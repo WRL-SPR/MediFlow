@@ -11,6 +11,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome 6.5 -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- MediFlow 통합 디자인 시스템 -->
+    <link href="${pageContext.request.contextPath}/css/design-system.css" rel="stylesheet">
     <!-- 커스텀 CSS -->
     <link href="${pageContext.request.contextPath}/css/common.css" rel="stylesheet">
 </head>

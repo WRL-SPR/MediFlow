@@ -117,6 +117,16 @@
     </servlet-mapping>
     
     <servlet>
+        <servlet-name>SupplierServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.supplier.SupplierServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SupplierServlet</servlet-name>
+        <url-pattern>/supplier</url-pattern>
+        <url-pattern>/supplier/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
         <servlet-name>ReportsServlet</servlet-name>
         <servlet-class>com.mediflow.controller.ReportsServlet</servlet-class>
     </servlet>

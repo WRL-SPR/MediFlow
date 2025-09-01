@@ -252,6 +252,25 @@ public class Order {
         return diffInDays <= 3 && diffInDays >= 0;
     }
     
+    // JSP에서 사용하는 메서드들 추가
+    public String getOrderNotes() {
+        // internalNotes와 specialInstructions를 결합
+        StringBuilder notes = new StringBuilder();
+        if (internalNotes != null && !internalNotes.trim().isEmpty()) {
+            notes.append("내부메모: ").append(internalNotes);
+        }
+        if (specialInstructions != null && !specialInstructions.trim().isEmpty()) {
+            if (notes.length() > 0) notes.append(" | ");
+            notes.append("특별지시: ").append(specialInstructions);
+        }
+        return notes.length() > 0 ? notes.toString() : "메모 없음";
+    }
+    
+    public String getSupplierCode() {
+        // 실제로는 Supplier 객체를 조인해서 가져와야 하지만, 임시로 null 반환
+        return null;
+    }
+    
     @Override
     public String toString() {
         return "Order{" +

@@ -32,8 +32,8 @@ public class EmployeeServlet extends HttpServlet {
         
         switch (action != null ? action : "") {
             case "list" -> handleEmployeeList(req, resp);
-            case "add" -> handleAddEmployee(req, resp);
-            case "payroll" -> handlePayroll(req, resp);
+            case "add" -> handleEmployeeAdd(req, resp);
+            case "payroll" -> handlePayrollManagement(req, resp);
             default -> handleMain(req, resp);
         }
     }
@@ -52,20 +52,20 @@ public class EmployeeServlet extends HttpServlet {
     
     private void handleEmployeeList(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("직원 목록", "전체 직원 정보를 관리합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/hr/employee-list.jsp").forward(req, resp);
     }
     
-    private void handleAddEmployee(HttpServletRequest req, HttpServletResponse resp) 
+    private void handleEmployeeAdd(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("직원 등록", "새로운 직원을 등록합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/hr/employee-form.jsp").forward(req, resp);
     }
     
-    private void handlePayroll(HttpServletRequest req, HttpServletResponse resp) 
+    private void handlePayrollManagement(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        resp.setContentType("text/html; charset=UTF-8");
-        resp.getWriter().write(createSimplePage("급여 관리", "직원 급여를 관리합니다.", req.getContextPath()));
+        // 실제 구현된 JSP 페이지로 포워딩
+        req.getRequestDispatcher("/jsp/hr/payroll-list.jsp").forward(req, resp);
     }
     
     private String createEmployeeMainPage(HttpServletRequest req) {
