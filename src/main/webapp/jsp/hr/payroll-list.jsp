@@ -136,6 +136,10 @@ session.removeAttribute("successMessage");
 				<i class="fas fa-file-csv me-1"></i>CSV 내보내기
 			</button>
 			<c:if test="${sessionScope.user.role == 'ADMIN'}">
+				<button type="button" class="btn btn-primary btn-sm me-2"
+					onclick="generateAllPayrolls()">
+					<i class="fas fa-magic me-1"></i>일괄 급여 생성
+				</button>
 				<button type="button" class="btn btn-warning btn-sm me-2"
 					onclick="approveAllPayrolls()">
 					<i class="fas fa-check-double me-1"></i>일괄 승인
@@ -240,18 +244,18 @@ session.removeAttribute("successMessage");
 			<table class="table table-hover table-striped" id="payrollTable">
 				<thead class="table-dark">
 					<tr>
-						<th class="text-center">사번</th>
-						<th class="text-center">이름</th>
-						<th class="text-center">부서</th>
-						<th class="text-center">직책</th>
-						<th class="text-center">기본급</th>
-						<th class="text-center">초과근무수당</th>
-						<th class="text-center">상여금</th>
-						<th class="text-center">총 공제액</th>
-						<th class="text-center">실수령액</th>
-						<th class="text-center">상태</th>
-						<th class="text-center">생성일</th>
-						<th class="text-center">작업</th>
+						<th class="text-center" style="width: 80px;">사번</th>
+						<th class="text-center" style="width: 100px;">이름</th>
+						<th class="text-center" style="width: 80px;">부서</th>
+						<th class="text-center" style="width: 60px;">직책</th>
+						<th class="text-center" style="width: 100px;">기본급</th>
+						<th class="text-center" style="width: 100px;">초과근무수당</th>
+						<th class="text-center" style="width: 80px;">상여금</th>
+						<th class="text-center" style="width: 100px;">총 공제액</th>
+						<th class="text-center" style="width: 100px;">실수령액</th>
+						<th class="text-center" style="width: 80px;">상태</th>
+						<th class="text-center" style="width: 80px;">생성일</th>
+						<th class="text-center" style="width: 120px;">작업</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -344,59 +348,59 @@ session.removeAttribute("successMessage");
 										</c:choose>
 									</td>
 									<td class="text-center">
-										<div class="btn-group btn-group-sm">
+										<div class="btn-group" style="font-size: 0.6rem;">
 											<c:choose>
 												<c:when test="${payroll.payroll_status == 'NOT_CALCULATED'}">
 													<!-- 급여 미등록 상태: 급여 생성 버튼만 표시 -->
-													<button type="button" class="btn btn-outline-success btn-sm"
+													<button type="button" class="btn btn-outline-success" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 														onclick="generatePayroll(${payroll.employee_id}, '${payroll.name}', '${payroll.emp_no}')"
 														title="급여 생성">
-														<i class="fas fa-magic"></i>
+														<i class="fas fa-magic" style="font-size: 0.6rem;"></i>
 													</button>
 												</c:when>
 												<c:otherwise>
 													<!-- 급여 등록된 상태: 기존 버튼들 표시 -->
-													<button type="button" class="btn btn-outline-primary btn-sm"
+													<button type="button" class="btn btn-outline-primary" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 														onclick="viewPayrollDetail(${payroll.payroll_id})"
 														title="상세보기">
-														<i class="fas fa-eye"></i>
+														<i class="fas fa-eye" style="font-size: 0.6rem;"></i>
 													</button>
-													<button type="button" class="btn btn-outline-info btn-sm"
+													<button type="button" class="btn btn-outline-info" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 														onclick="generatePayslip(${payroll.payroll_id})"
 														title="급여명세서">
-														<i class="fas fa-file-invoice"></i>
+														<i class="fas fa-file-invoice" style="font-size: 0.6rem;"></i>
 													</button>
 													<!-- 수정 - ADMIN, MANAGER만 가능 -->
 													<c:choose>
 														<c:when test="${sessionScope.user.role == 'ADMIN' || sessionScope.user.role == 'MANAGER'}">
-															<button type="button" class="btn btn-outline-warning btn-sm"
+															<button type="button" class="btn btn-outline-warning" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																onclick="editPayroll(${payroll.payroll_id})"
 																title="수정">
-																<i class="fas fa-edit"></i>
+																<i class="fas fa-edit" style="font-size: 0.6rem;"></i>
 															</button>
 														</c:when>
 														<c:otherwise>
-															<button type="button" class="btn btn-outline-secondary btn-sm"
+															<button type="button" class="btn btn-outline-secondary" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																onclick="showManagerOnlyMessage('수정')"
 																title="수정 (관리자/매니저만 가능)">
-																<i class="fas fa-edit"></i>
+																<i class="fas fa-edit" style="font-size: 0.6rem;"></i>
 															</button>
 														</c:otherwise>
 													</c:choose>
 													<c:if test="${payroll.payroll_status == 'CALCULATED'}">
 														<c:choose>
 															<c:when test="${sessionScope.user.role == 'ADMIN'}">
-																<button type="button" class="btn btn-outline-success btn-sm"
+																<button type="button" class="btn btn-outline-success" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																	onclick="approvePayroll(${payroll.payroll_id})"
 																	title="승인">
-																	<i class="fas fa-check"></i>
+																	<i class="fas fa-check" style="font-size: 0.6rem;"></i>
 																</button>
 															</c:when>
 															<c:otherwise>
-																<button type="button" class="btn btn-outline-secondary btn-sm"
+																<button type="button" class="btn btn-outline-secondary" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																	onclick="showAdminOnlyMessage()"
 																	title="승인 (관리자만 가능)">
-																	<i class="fas fa-check"></i>
+																	<i class="fas fa-check" style="font-size: 0.6rem;"></i>
 																</button>
 															</c:otherwise>
 														</c:choose>
@@ -404,17 +408,17 @@ session.removeAttribute("successMessage");
 													<c:if test="${payroll.payroll_status == 'APPROVED'}">
 														<c:choose>
 															<c:when test="${sessionScope.user.role == 'ADMIN'}">
-																<button type="button" class="btn btn-outline-info btn-sm"
+																<button type="button" class="btn btn-outline-info" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																	onclick="markAsPaid(${payroll.payroll_id})"
 																	title="지급완료">
-																	<i class="fas fa-money-bill-wave"></i>
+																	<i class="fas fa-money-bill-wave" style="font-size: 0.6rem;"></i>
 																</button>
 															</c:when>
 															<c:otherwise>
-																<button type="button" class="btn btn-outline-secondary btn-sm"
+																<button type="button" class="btn btn-outline-secondary" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																	onclick="showAdminOnlyMessage()"
 																	title="지급완료 (관리자만 가능)">
-																	<i class="fas fa-money-bill-wave"></i>
+																	<i class="fas fa-money-bill-wave" style="font-size: 0.6rem;"></i>
 																</button>
 															</c:otherwise>
 														</c:choose>
@@ -422,17 +426,17 @@ session.removeAttribute("successMessage");
 													<!-- 삭제 - ADMIN만 가능 -->
 													<c:choose>
 														<c:when test="${sessionScope.user.role == 'ADMIN'}">
-															<button type="button" class="btn btn-outline-danger btn-sm"
+															<button type="button" class="btn btn-outline-danger" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																onclick="deletePayroll(${payroll.payroll_id})"
 																title="삭제">
-																<i class="fas fa-trash"></i>
+																<i class="fas fa-trash" style="font-size: 0.6rem;"></i>
 															</button>
 														</c:when>
 														<c:otherwise>
-															<button type="button" class="btn btn-outline-secondary btn-sm"
+															<button type="button" class="btn btn-outline-secondary" style="padding: 0.1rem 0.3rem; font-size: 0.6rem; line-height: 1;"
 																onclick="showAdminOnlyMessage()"
 																title="삭제 (관리자만 가능)">
-																<i class="fas fa-trash"></i>
+																<i class="fas fa-trash" style="font-size: 0.6rem;"></i>
 															</button>
 														</c:otherwise>
 													</c:choose>
@@ -1258,6 +1262,50 @@ function approveAllPayrolls() {
     .catch(error => {
         console.error('일괄 승인 오류:', error);
         alert('일괄 승인 중 오류가 발생했습니다.');
+    });
+}
+
+// 일괄 급여 생성 함수
+function generateAllPayrolls() {
+    if (!confirm('현재 월의 모든 "급여 미등록" 직원의 급여를 일괄 생성하시겠습니까?\n\n자동 계산 내용:\n• 근무일수: 입사일 기반 자동 계산\n• 초과근무수당: 직급별 배율 자동 적용\n• 상여금: 기본급의 50% + 분기별 10% + 근속연수 보너스')) {
+        return;
+    }
+    
+    const payYear = document.getElementById('yearFilter').value || new Date().getFullYear();
+    const payMonth = document.getElementById('monthFilter').value || (new Date().getMonth() + 1);
+    
+    // 로딩 표시
+    const button = event.target.closest('button');
+    const originalContent = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 처리 중...';
+    
+    fetch('${pageContext.request.contextPath}/hr/payroll?action=generateAllPayrolls&payYear=' + payYear + '&payMonth=' + payMonth, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            if (data.failedEmployees && data.failedEmployees.length > 0) {
+                alert('실패한 직원: ' + data.failedEmployees.join(', '));
+            }
+            location.reload(); // 페이지 새로고침
+        } else {
+            alert('일괄 급여 생성 실패: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('일괄 급여 생성 오류:', error);
+        alert('일괄 급여 생성 중 오류가 발생했습니다.');
+    })
+    .finally(() => {
+        // 버튼 상태 복원
+        button.disabled = false;
+        button.innerHTML = originalContent;
     });
 }
 

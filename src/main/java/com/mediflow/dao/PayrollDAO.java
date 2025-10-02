@@ -201,6 +201,25 @@ public class PayrollDAO extends BaseDAO {
         BigDecimal grossPay = adjustedBaseSalary.add(overtimePay).add(finalBonus);
         if (allowances != null) grossPay = grossPay.add(allowances);
         
+        // 데이터베이스 컬럼 크기 제한 (NUMBER(10,2) = 최대 99,999,999.99)
+        BigDecimal maxAmount = new BigDecimal("99999999.99");
+        if (adjustedBaseSalary.compareTo(maxAmount) > 0) {
+            adjustedBaseSalary = maxAmount;
+            System.out.println("[경고] 기본급이 최대값을 초과하여 제한됨: " + maxAmount);
+        }
+        if (overtimePay.compareTo(maxAmount) > 0) {
+            overtimePay = maxAmount;
+            System.out.println("[경고] 초과근무수당이 최대값을 초과하여 제한됨: " + maxAmount);
+        }
+        if (finalBonus.compareTo(maxAmount) > 0) {
+            finalBonus = maxAmount;
+            System.out.println("[경고] 상여금이 최대값을 초과하여 제한됨: " + maxAmount);
+        }
+        if (grossPay.compareTo(maxAmount) > 0) {
+            grossPay = maxAmount;
+            System.out.println("[경고] 총 급여가 최대값을 초과하여 제한됨: " + maxAmount);
+        }
+        
         System.out.println("총 급여: " + grossPay);
         
         // 6. 공제액 계산 (조정된 기본급 기준)
@@ -216,6 +235,10 @@ public class PayrollDAO extends BaseDAO {
         
         // 7. 실수령액 계산
         BigDecimal netPay = grossPay.subtract(totalDeduction);
+        if (netPay.compareTo(maxAmount) > 0) {
+            netPay = maxAmount;
+            System.out.println("[경고] 실수령액이 최대값을 초과하여 제한됨: " + maxAmount);
+        }
         
         System.out.println("실수령액: " + netPay);
         
@@ -260,8 +283,8 @@ public class PayrollDAO extends BaseDAO {
                 return 22; // 기본값 반환
             }
             
-            java.sql.Date hireDate = (java.sql.Date) hireDateResult.get().get("hire_date");
-            if (hireDate == null) {
+            Object hireDateObj = hireDateResult.get().get("hire_date");
+            if (hireDateObj == null) {
                 System.out.println("[PayrollDAO] 입사일이 null입니다: " + employeeId);
                 return 22; // 기본값 반환
             }
@@ -270,8 +293,16 @@ public class PayrollDAO extends BaseDAO {
             LocalDate monthStart = LocalDate.of(payYear, payMonth, 1);
             LocalDate monthEnd = monthStart.withDayOfMonth(monthStart.lengthOfMonth());
             
-            // 3. 입사일을 LocalDate로 변환
-            LocalDate hireLocalDate = hireDate.toLocalDate();
+            // 3. 입사일을 LocalDate로 변환 (Timestamp 또는 Date 모두 처리)
+            LocalDate hireLocalDate;
+            if (hireDateObj instanceof java.sql.Timestamp) {
+                hireLocalDate = ((java.sql.Timestamp) hireDateObj).toLocalDateTime().toLocalDate();
+            } else if (hireDateObj instanceof java.sql.Date) {
+                hireLocalDate = ((java.sql.Date) hireDateObj).toLocalDate();
+            } else {
+                System.out.println("[PayrollDAO] 예상치 못한 날짜 타입: " + hireDateObj.getClass());
+                return 22; // 기본값 반환
+            }
             
             // 4. 근무 시작일 결정 (입사일과 월 첫날 중 늦은 날)
             LocalDate workStartDate = hireLocalDate.isAfter(monthStart) ? hireLocalDate : monthStart;
@@ -415,13 +446,21 @@ public class PayrollDAO extends BaseDAO {
                 return BigDecimal.ZERO;
             }
             
-            java.sql.Date hireDate = (java.sql.Date) hireDateResult.get().get("hire_date");
-            if (hireDate == null) {
+            Object hireDateObj = hireDateResult.get().get("hire_date");
+            if (hireDateObj == null) {
                 return BigDecimal.ZERO;
             }
             
-            // 2. 근속 연수 계산
-            LocalDate hireLocalDate = hireDate.toLocalDate();
+            // 2. 근속 연수 계산 (Timestamp 또는 Date 모두 처리)
+            LocalDate hireLocalDate;
+            if (hireDateObj instanceof java.sql.Timestamp) {
+                hireLocalDate = ((java.sql.Timestamp) hireDateObj).toLocalDateTime().toLocalDate();
+            } else if (hireDateObj instanceof java.sql.Date) {
+                hireLocalDate = ((java.sql.Date) hireDateObj).toLocalDate();
+            } else {
+                System.out.println("[PayrollDAO] 예상치 못한 날짜 타입: " + hireDateObj.getClass());
+                return BigDecimal.ZERO;
+            }
             LocalDate currentDate = LocalDate.now();
             int yearsOfService = (int) java.time.temporal.ChronoUnit.YEARS.between(hireLocalDate, currentDate);
             
@@ -549,27 +588,42 @@ public class PayrollDAO extends BaseDAO {
      * 급여 저장
      */
     public boolean savePayroll(Payroll payroll) {
-        String sql = """
-            INSERT INTO payrolls (
-                employee_id, pay_year, pay_month, base_pay, overtime_pay, bonus, 
-                total_deduction, net_pay, status, created_by
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
-        
-        Object[] params = {
-            payroll.getEmployeeId(),
-            payroll.getPayYear(),
-            payroll.getPayMonth(),
-            payroll.getBasePay(),
-            payroll.getOvertimePay(),
-            payroll.getBonus(),
-            payroll.getTotalDeduction(),
-            payroll.getNetPay(),
-            payroll.getStatus(),
-            payroll.getCreatedBy()
-        };
-        
-        return executeUpdate(sql, params) > 0;
+        try {
+            String sql = """
+                INSERT INTO payrolls (
+                    employee_id, pay_year, pay_month, base_pay, overtime_pay, bonus, 
+                    total_deduction, net_pay, status, created_by
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+            
+            Object[] params = {
+                payroll.getEmployeeId(),
+                payroll.getPayYear(),
+                payroll.getPayMonth(),
+                payroll.getBasePay(),
+                payroll.getOvertimePay(),
+                payroll.getBonus(),
+                payroll.getTotalDeduction(),
+                payroll.getNetPay(),
+                payroll.getStatus(),
+                payroll.getCreatedBy()
+            };
+            
+            System.out.println("[PayrollDAO] 급여 저장 시도:");
+            System.out.println("- 직원ID: " + payroll.getEmployeeId());
+            System.out.println("- 년월: " + payroll.getPayYear() + "/" + payroll.getPayMonth());
+            System.out.println("- 기본급: " + payroll.getBasePay());
+            System.out.println("- 상태: " + payroll.getStatus());
+            
+            int result = executeUpdate(sql, params);
+            System.out.println("[PayrollDAO] 급여 저장 결과: " + (result > 0 ? "성공" : "실패"));
+            return result > 0;
+            
+        } catch (Exception e) {
+            System.err.println("[PayrollDAO] 급여 저장 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
     }
 
     /**

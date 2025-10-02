@@ -79,7 +79,7 @@ public class PayrollServlet extends HttpServlet {
         try {
             switch (action == null ? "" : action) {
                 case "calculate" -> calculatePayroll(req, resp);
-                case "calculateWorkingDays" -> calculateWorkingDays(req, resp);
+                case "calculateworkingdays" -> calculateWorkingDays(req, resp);
                 case "save" -> savePayroll(req, resp);
                 case "list" -> showPayrollList(req, resp);
                 case "detail" -> showPayrollDetail(req, resp);
@@ -87,11 +87,12 @@ public class PayrollServlet extends HttpServlet {
                 case "update" -> updatePayroll(req, resp);
                 case "delete" -> deletePayroll(req, resp);
                 case "approve" -> approvePayroll(req, resp);
-                case "approveAll" -> approveAllPayrolls(req, resp);
-                case "markAsPaid" -> markAsPaid(req, resp);
+                case "approveall" -> approveAllPayrolls(req, resp);
+                case "markaspaid" -> markAsPaid(req, resp);
                 case "payslip" -> generatePayslip(req, resp);
-                case "exportPDF" -> exportPDF(req, resp); // 추가된 기능
-                case "generatePayroll" -> generatePayroll(req, resp); // 추가된 기능
+                case "exportpdf" -> exportPDF(req, resp); // 추가된 기능
+                case "generatepayroll" -> generatePayroll(req, resp); // 추가된 기능
+                case "generateallpayrolls" -> generateAllPayrolls(req, resp); // 일괄 급여 생성
                 default -> {
                     System.out.println("기본 급여 목록 페이지로 이동");
                     showPayrollList(req, resp);
@@ -1005,6 +1006,130 @@ public class PayrollServlet extends HttpServlet {
             Map<String, Object> result = new HashMap<>();
             result.put("success", false);
             result.put("message", "급여 자동 생성 중 오류가 발생했습니다: " + e.getMessage());
+            
+            resp.setContentType("application/json; charset=UTF-8");
+            resp.getWriter().write(new Gson().toJson(result));
+        }
+    }
+
+    /**
+     * 일괄 급여 생성 (모든 급여 미등록 직원 대상)
+     */
+    private void generateAllPayrolls(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        
+        try {
+            // 파라미터 파싱
+            Integer payYear = parseIntParameter(req, "payYear");
+            Integer payMonth = parseIntParameter(req, "payMonth");
+
+            // 기본값 설정
+            if (payYear == null) payYear = LocalDate.now().getYear();
+            if (payMonth == null) payMonth = LocalDate.now().getMonthValue();
+
+            System.out.println("일괄 급여 생성 파라미터:");
+            System.out.println("- payYear: " + payYear);
+            System.out.println("- payMonth: " + payMonth);
+
+            // 1단계: 급여 미등록 직원 목록 조회
+            System.out.println("1단계: 급여 미등록 직원 목록 조회...");
+            List<Map<String, Object>> unpaidEmployees = payrollDAO.getEmployeePayrollInfo(
+                null, null, null, payYear, payMonth
+            );
+            
+            // 급여 미등록 직원만 필터링 (payroll_status가 NOT_CALCULATED인 직원들)
+            List<Map<String, Object>> targetEmployees = unpaidEmployees.stream()
+                .filter(emp -> "NOT_CALCULATED".equals(emp.get("payroll_status")))
+                .collect(java.util.stream.Collectors.toList());
+
+            System.out.println("대상 직원 수: " + targetEmployees.size() + "명");
+
+            if (targetEmployees.isEmpty()) {
+                Map<String, Object> result = new HashMap<>();
+                result.put("success", true);
+                result.put("message", "급여 생성 대상 직원이 없습니다.");
+                result.put("totalCount", 0);
+                result.put("successCount", 0);
+                result.put("failCount", 0);
+                
+                resp.setContentType("application/json; charset=UTF-8");
+                resp.getWriter().write(new Gson().toJson(result));
+                return;
+            }
+
+            // 2단계: 각 직원별 급여 생성
+            int successCount = 0;
+            int failCount = 0;
+            List<String> failedEmployees = new ArrayList<>();
+
+            for (Map<String, Object> employee : targetEmployees) {
+                try {
+                    Long employeeId = ((Number) employee.get("employee_id")).longValue();
+                    String employeeName = (String) employee.get("name");
+                    
+                    System.out.println("직원 급여 생성 중: " + employeeName + " (ID: " + employeeId + ")");
+
+                    // 근무일수 계산
+                    int workingDays = payrollDAO.calculateWorkingDays(employeeId, payYear, payMonth);
+                    
+                    // 급여 계산
+                    Map<String, Object> calculationResult = payrollDAO.calculatePayroll(
+                        employeeId, payYear, payMonth, workingDays, 
+                        BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
+                    );
+
+                    // 급여 저장
+                    Payroll payroll = new Payroll();
+                    payroll.setEmployeeId(employeeId);
+                    payroll.setPayYear(payYear);
+                    payroll.setPayMonth(payMonth);
+                    payroll.setBasePay((BigDecimal) calculationResult.get("adjustedBaseSalary"));
+                    payroll.setOvertimePay((BigDecimal) calculationResult.get("overtimePay"));
+                    payroll.setBonus((BigDecimal) calculationResult.get("bonus"));
+                    payroll.setTotalDeduction((BigDecimal) calculationResult.get("totalDeduction"));
+                    payroll.setNetPay((BigDecimal) calculationResult.get("netPay"));
+                    payroll.setStatus("CALCULATED");
+                    payroll.setCreatedBy(getCurrentUsername(req));
+
+                    boolean saveSuccess = payrollDAO.savePayroll(payroll);
+                    
+                    if (saveSuccess) {
+                        successCount++;
+                        System.out.println("성공: " + employeeName);
+                    } else {
+                        failCount++;
+                        failedEmployees.add(employeeName);
+                        System.out.println("실패: " + employeeName);
+                    }
+
+                } catch (Exception e) {
+                    failCount++;
+                    String employeeName = (String) employee.get("name");
+                    failedEmployees.add(employeeName);
+                    System.err.println("직원 급여 생성 오류 (" + employeeName + "): " + e.getMessage());
+                }
+            }
+
+            // 3단계: 결과 반환
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("message", String.format("일괄 급여 생성 완료: 총 %d명 중 %d명 성공, %d명 실패", 
+                targetEmployees.size(), successCount, failCount));
+            result.put("totalCount", targetEmployees.size());
+            result.put("successCount", successCount);
+            result.put("failCount", failCount);
+            result.put("failedEmployees", failedEmployees);
+
+            resp.setContentType("application/json; charset=UTF-8");
+            resp.getWriter().write(new Gson().toJson(result));
+
+        } catch (Exception e) {
+            System.err.println("일괄 급여 생성 중 오류: " + e.getMessage());
+            e.printStackTrace();
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "일괄 급여 생성 중 오류가 발생했습니다: " + e.getMessage());
             
             resp.setContentType("application/json; charset=UTF-8");
             resp.getWriter().write(new Gson().toJson(result));

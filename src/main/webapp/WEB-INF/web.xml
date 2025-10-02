@@ -117,6 +117,16 @@
     </servlet-mapping>
     
     <servlet>
+        <servlet-name>PayrollServlet</servlet-name>
+        <servlet-class>com.mediflow.controller.hr.PayrollServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PayrollServlet</servlet-name>
+        <url-pattern>/hr/payroll</url-pattern>
+        <url-pattern>/hr/payroll/*</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
         <servlet-name>SupplierServlet</servlet-name>
         <servlet-class>com.mediflow.controller.supplier.SupplierServlet</servlet-class>
     </servlet>
@@ -205,6 +215,8 @@
         <url-pattern>/employee/*</url-pattern>
         <url-pattern>/hr</url-pattern>
         <url-pattern>/hr/*</url-pattern>
+        <url-pattern>/hr/payroll</url-pattern>
+        <url-pattern>/hr/payroll/*</url-pattern>
         <url-pattern>/reports</url-pattern>
         <url-pattern>/reports/*</url-pattern>
     </filter-mapping>

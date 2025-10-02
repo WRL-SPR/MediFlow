@@ -64,13 +64,23 @@ public class Payroll {
     public String getUpdatedBy() { return null; } // 임시 구현
     
     public void setPayYear(Integer year) { 
-        if (payPeriodStart != null && year != null) {
-            payPeriodStart = payPeriodStart.withYear(year);
+        if (year != null) {
+            if (payPeriodStart != null) {
+                payPeriodStart = payPeriodStart.withYear(year);
+            } else {
+                // payPeriodStart가 null이면 현재 날짜로 초기화 후 년도 설정
+                payPeriodStart = LocalDate.now().withYear(year);
+            }
         }
     }
     public void setPayMonth(Integer month) { 
-        if (payPeriodStart != null && month != null) {
-            payPeriodStart = payPeriodStart.withMonth(month);
+        if (month != null) {
+            if (payPeriodStart != null) {
+                payPeriodStart = payPeriodStart.withMonth(month);
+            } else {
+                // payPeriodStart가 null이면 현재 날짜로 초기화 후 월 설정
+                payPeriodStart = LocalDate.now().withMonth(month);
+            }
         }
     }
     public void setBasePay(BigDecimal basePay) { this.baseSalary = basePay; }

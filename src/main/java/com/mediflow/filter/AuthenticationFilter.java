@@ -89,9 +89,16 @@ public class AuthenticationFilter implements Filter {
         System.out.println("[AuthenticationFilter] Debug - Path after context: " + pathAfterContext);
         
         // 보호된 경로는 로그인 필요
+        HttpSession session = httpRequest.getSession(false);
+        System.out.println("[AuthenticationFilter] Session exists: " + (session != null));
+        if (session != null) {
+            System.out.println("[AuthenticationFilter] Session ID: " + session.getId());
+            System.out.println("[AuthenticationFilter] User in session: " + session.getAttribute("user"));
+        }
+        
         if (!SessionUtil.isLoggedIn(httpRequest)) {
             System.out.println("[AuthenticationFilter] No authenticated user, redirecting to login");
-            HttpSession session = httpRequest.getSession(true);
+            session = httpRequest.getSession(true);
             session.setAttribute("auth_error", "login_required");
             httpResponse.sendRedirect(contextPath + "/login?action=form");
             return;

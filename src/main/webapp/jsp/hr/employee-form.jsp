@@ -186,6 +186,9 @@ if (errorMessage != null) {
 			style="margin: 20px;">
 			<input type="hidden" name="action"
 				value="<%=isEdit ? "update" : "create"%>" />
+			<% if (isEdit && employee != null) { %>
+			<input type="hidden" name="employeeId" value="<%=employee.getEmployeeId()%>" />
+			<% } %>
 
 			<%
 			if (isEdit && employee != null && employee.getEmployeeId() != null) {
@@ -297,29 +300,18 @@ if (errorMessage != null) {
                         class="form-select" required>
                         <option value="">-- 부서를 선택해주세요 --</option>
                         <%
-                        java.util.List<java.util.Map<String, Object>> departments = (java.util.List<java.util.Map<String, Object>>) request
+                        java.util.List<com.mediflow.model.Department> departments = (java.util.List<com.mediflow.model.Department>) request
                                 .getAttribute("departments");
                         if (departments != null) {
-                            for (java.util.Map<String, Object> dept : departments) {
-                                // ✅ 실제 컬럼명 사용
-                                Long deptId = null;
-                                String deptName = null;
-                                Object deptIdObj = dept.get("department_id");
-                                Object deptNameObj = dept.get("dept_name");
-                                if (deptIdObj instanceof Number) {
-                                    deptId = ((Number) deptIdObj).longValue();
-                                }
-                                if (deptNameObj != null) {
-                                    deptName = deptNameObj.toString();
-                                }
-                                if (deptId != null && deptName != null) {
-                                    boolean selected = isEdit && employee.getDepartmentId() != null && employee.getDepartmentId().equals(deptId);
+                            for (com.mediflow.model.Department dept : departments) {
+                                Long deptId = dept.getDepartmentId();
+                                String deptName = dept.getDeptName();
+                                boolean selected = isEdit && employee.getDepartmentId() != null && employee.getDepartmentId().equals(deptId);
                         %>
                         <option value="<%=deptId%>" <%=selected ? "selected" : ""%>>
                             <%=deptName%>
                         </option>
                         <%
-                                }
                             }
                         }
                         %>
@@ -338,28 +330,18 @@ if (errorMessage != null) {
                         required>
                         <option value="">-- 직급을 선택해주세요 --</option>
                         <%
-                        java.util.List<java.util.Map<String, Object>> positions = (java.util.List<java.util.Map<String, Object>>) request
+                        java.util.List<com.mediflow.model.Position> positions = (java.util.List<com.mediflow.model.Position>) request
                                 .getAttribute("positions");
                         if (positions != null) {
-                            for (java.util.Map<String, Object> pos : positions) {
-                                String posId = null;
-                                String posName = null;
-                                Object posIdObj = pos.get("position_id");
-                                Object posNameObj = pos.get("position_name");
-                                if (posIdObj != null) {
-                                    posId = posIdObj.toString();
-                                }
-                                if (posNameObj != null) {
-                                    posName = posNameObj.toString();
-                                }
-                                if (posId != null && posName != null) {
-                                    boolean selected = isEdit && employee.getPositionId() != null && employee.getPositionId().equals(posId);
+                            for (com.mediflow.model.Position pos : positions) {
+                                Long posId = pos.getPositionId();
+                                String posName = pos.getPositionName();
+                                boolean selected = isEdit && employee.getPositionId() != null && employee.getPositionId().equals(posId);
                         %>
                         <option value="<%=posId%>" <%=selected ? "selected" : ""%>>
                             <%=posName%>
                         </option>
                         <%
-                                }
                             }
                         }
                         %>

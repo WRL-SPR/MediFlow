@@ -203,21 +203,12 @@ if (errorMessage != null && !errorMessage.isEmpty()) {
 							<option value="">전체 부서</option>
 							<!-- 백엔드에서 전달받은 부서 목록 사용 -->
 							<%
-							List<Map<String, Object>> departments = (List<Map<String, Object>>) request.getAttribute("departments");
+							List<com.mediflow.model.Department> departments = (List<com.mediflow.model.Department>) request.getAttribute("departments");
 							String departmentId = (String) request.getAttribute("selectedDepartmentId");
 							if (departments != null) {
-								for (Map<String, Object> dept : departments) {
-									// 🔧 안전한 타입 변환 사용 (실제 컬럼명 사용)
-									Object deptIdObj = dept.get("department_id");
-									String deptIdStr = null;
-
-									if (deptIdObj instanceof Number) {
-								deptIdStr = String.valueOf(((Number) deptIdObj).longValue());
-									} else if (deptIdObj instanceof String) {
-								deptIdStr = (String) deptIdObj;
-									}
-
-									String deptName = (String) dept.get("dept_name");
+								for (com.mediflow.model.Department dept : departments) {
+									String deptIdStr = String.valueOf(dept.getDepartmentId());
+									String deptName = dept.getDeptName();
 									boolean isSelected = departmentId != null && departmentId.equals(deptIdStr);
 							%>
 							<option value="<%=deptIdStr%>" <%=isSelected ? "selected" : ""%>>
@@ -236,13 +227,12 @@ if (errorMessage != null && !errorMessage.isEmpty()) {
 							<option value="">전체 직급</option>
 							<!-- 백엔드에서 전달받은 직급 목록 사용 -->
 							<%
-							List<Map<String, Object>> positions = (List<Map<String, Object>>) request.getAttribute("positions");
+							List<com.mediflow.model.Position> positions = (List<com.mediflow.model.Position>) request.getAttribute("positions");
 							String positionId = (String) request.getAttribute("selectedPositionId");
 							if (positions != null) {
-								for (Map<String, Object> pos : positions) {
-									// 🔧 안전한 변환 (실제 컬럼명 사용)
-									String posIdStr = String.valueOf(pos.get("position_id"));
-									String posName = String.valueOf(pos.get("position_name"));
+								for (com.mediflow.model.Position pos : positions) {
+									String posIdStr = String.valueOf(pos.getPositionId());
+									String posName = pos.getPositionName();
 									boolean isSelected = positionId != null && positionId.equals(posIdStr);
 							%>
 							<option value="<%=posIdStr%>" <%=isSelected ? "selected" : ""%>>
@@ -293,6 +283,7 @@ if (errorMessage != null && !errorMessage.isEmpty()) {
 					</div>
 				</div>
 			</div>
+		</form>
 		</div>
 		
 		<!-- 검색 결과 개수 표시 -->
@@ -439,7 +430,7 @@ if (errorMessage != null && !errorMessage.isEmpty()) {
 								<c:choose>
 									<c:when test="${sessionScope.user.role == 'ADMIN'}">
 										<button type="button" class="btn btn-outline-danger"
-											onclick="deleteEmployee(<%=e.getEmployeeId()%>, '<%=e.getName()%>')"
+											onclick="console.log('삭제 버튼 클릭됨:', <%=e.getEmployeeId()%>, '<%=e.getName()%>'); deleteEmployee(<%=e.getEmployeeId()%>, '<%=e.getName()%>')"
 											title="삭제" data-bs-toggle="tooltip">
 											<i class="fas fa-trash"></i>
 										</button>
@@ -536,6 +527,8 @@ function resetSearch() {
 
 // 엔터키로 검색
 document.addEventListener('DOMContentLoaded', function() {
+	console.log('DOMContentLoaded 이벤트 발생');
+	
 	document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
 		if (e.key === 'Enter') {
 			e.preventDefault();
@@ -548,30 +541,134 @@ document.addEventListener('DOMContentLoaded', function() {
 	var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
 		return new bootstrap.Tooltip(tooltipTriggerEl);
 	});
+	
+	// 비밀번호 확인 모달의 삭제 버튼 이벤트 리스너
+	const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+	if (confirmDeleteBtn) {
+		confirmDeleteBtn.addEventListener('click', executeDelete);
+		console.log('confirmDeleteBtn 이벤트 리스너 등록됨');
+	} else {
+		console.error('confirmDeleteBtn 요소를 찾을 수 없습니다.');
+	}
+	
+	// 비밀번호 입력 필드에서 Enter 키 처리
+	const confirmPassword = document.getElementById('confirmPassword');
+	if (confirmPassword) {
+		confirmPassword.addEventListener('keypress', function(e) {
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				executeDelete();
+			}
+		});
+		console.log('confirmPassword 이벤트 리스너 등록됨');
+	} else {
+		console.error('confirmPassword 요소를 찾을 수 없습니다.');
+	}
+	
+	// 모달 요소 존재 확인
+	const modalElement = document.getElementById('passwordConfirmModal');
+	if (modalElement) {
+		console.log('passwordConfirmModal 요소 존재함');
+	} else {
+		console.error('passwordConfirmModal 요소를 찾을 수 없습니다.');
+	}
 });
 
-// 직원 삭제 확인
+// 전역 변수로 삭제할 직원 정보 저장
+let employeeToDelete = {
+    id: null,
+    name: null
+};
+
+// 직원 삭제 확인 (비밀번호 확인 모달 표시)
 function deleteEmployee(employeeId, employeeName) {
-	if (confirm(`'${employeeName}' 직원을 정말 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.`)) {
-		const form = document.createElement('form');
-		form.method = 'post';
-		form.action = '${pageContext.request.contextPath}/hr/employee';
-		
-		const actionInput = document.createElement('input');
-		actionInput.type = 'hidden';
-		actionInput.name = 'action';
-		actionInput.value = 'delete';
-		
-		const idInput = document.createElement('input');
-		idInput.type = 'hidden';
-		idInput.name = 'id';
-		idInput.value = employeeId;
-		
-		form.appendChild(actionInput);
-		form.appendChild(idInput);
-		document.body.appendChild(form);
-		form.submit();
-	}
+    console.log('deleteEmployee 호출됨:', employeeId, employeeName);
+    
+    try {
+        // 삭제할 직원 정보 저장
+        employeeToDelete.id = employeeId;
+        employeeToDelete.name = employeeName;
+        console.log('직원 정보 저장됨:', employeeToDelete);
+        
+        // 모달에 직원 이름 표시
+        const nameElement = document.getElementById('employeeNameToDelete');
+        if (nameElement) {
+            nameElement.textContent = employeeName;
+            console.log('직원 이름 표시됨:', employeeName);
+        } else {
+            console.error('employeeNameToDelete 요소를 찾을 수 없습니다.');
+        }
+        
+        // 비밀번호 입력 필드 초기화
+        const passwordElement = document.getElementById('confirmPassword');
+        if (passwordElement) {
+            passwordElement.value = '';
+            console.log('비밀번호 필드 초기화됨');
+        } else {
+            console.error('confirmPassword 요소를 찾을 수 없습니다.');
+        }
+        
+        // 모달 표시
+        const modalElement = document.getElementById('passwordConfirmModal');
+        if (modalElement) {
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+            console.log('모달 표시됨');
+        } else {
+            console.error('passwordConfirmModal 요소를 찾을 수 없습니다.');
+        }
+    } catch (error) {
+        console.error('deleteEmployee 함수에서 오류 발생:', error);
+    }
+}
+
+// 실제 삭제 실행 함수
+function executeDelete() {
+    const password = document.getElementById('confirmPassword').value.trim();
+    
+    if (!password) {
+        alert('비밀번호를 입력해주세요.');
+        return;
+    }
+    
+    // 비밀번호 확인을 위한 AJAX 요청
+    fetch('${pageContext.request.contextPath}/hr/employee', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'action=verifyPassword&password=' + encodeURIComponent(password)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // 비밀번호 확인 성공 - 실제 삭제 실행
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '${pageContext.request.contextPath}/hr/employee';
+            
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = 'delete';
+            
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'id';
+            idInput.value = employeeToDelete.id;
+            
+            form.appendChild(actionInput);
+            form.appendChild(idInput);
+            document.body.appendChild(form);
+            form.submit();
+        } else {
+            alert('비밀번호가 올바르지 않습니다.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('비밀번호 확인 중 오류가 발생했습니다.');
+    });
 }
 
 // 엑셀 내보내기 기능
@@ -600,5 +697,48 @@ function showPermissionMessage(action) {
 	alert(message);
 }
 </script>
+
+<!-- 비밀번호 확인 모달 -->
+<div class="modal fade" id="passwordConfirmModal" tabindex="-1" aria-labelledby="passwordConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="passwordConfirmModalLabel">
+                    <i class="fas fa-shield-alt me-2"></i>삭제 확인
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>경고:</strong> 이 작업은 되돌릴 수 없습니다!
+                </div>
+                <p>직원 '<span id="employeeNameToDelete"></span>'을(를) 삭제하려면 현재 비밀번호를 입력하세요.</p>
+                
+                <form id="passwordConfirmForm">
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="fas fa-lock me-1"></i>현재 비밀번호
+                        </label>
+                        <input type="password" class="form-control" id="confirmPassword" 
+                               placeholder="비밀번호를 입력하세요" required>
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            보안을 위해 현재 로그인한 계정의 비밀번호를 입력해주세요.
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>취소
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="fas fa-trash me-1"></i>삭제 실행
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <%@ include file="/jsp/common/footer.jsp"%>

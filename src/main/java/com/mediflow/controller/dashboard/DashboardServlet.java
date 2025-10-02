@@ -2,6 +2,8 @@ package com.mediflow.controller.dashboard;
 
 import com.mediflow.model.User;
 import com.mediflow.util.SessionUtil;
+import com.mediflow.dao.EmployeeDAO;
+import com.mediflow.dao.DepartmentDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,8 +32,8 @@ public class DashboardServlet extends HttpServlet {
         
         System.out.println("[DashboardServlet] 로그인 사용자 접근: " + loggedInUser.getUsername() + " (역할: " + loggedInUser.getRole() + ")");
 
-        // 통계 데이터 설정 (임시 데이터)
-        Map<String, Object> statistics = createMockStatistics();
+        // 통계 데이터 설정 (실제 데이터베이스에서 가져오기)
+        Map<String, Object> statistics = createRealStatistics();
         req.setAttribute("statistics", statistics);
 
         // 시스템 알림 설정
@@ -51,12 +53,42 @@ public class DashboardServlet extends HttpServlet {
         req.getRequestDispatcher("/jsp/dashboard/main.jsp").forward(req, resp);
     }
 
-    private Map<String, Object> createMockStatistics() {
+    private Map<String, Object> createRealStatistics() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalItems", 245);
-        stats.put("totalEmployees", 32);
-        stats.put("pendingOrders", 7);
-        stats.put("lowStockCount", 3);
+        
+        try {
+            // 실제 데이터베이스에서 직원 수 가져오기
+            EmployeeDAO employeeDAO = new EmployeeDAO();
+            List<com.mediflow.model.Employee> allEmployees = employeeDAO.getAllActiveEmployees();
+            int totalEmployees = allEmployees.size();
+            
+            // 부서 수 가져오기
+            DepartmentDAO departmentDAO = new DepartmentDAO();
+            List<com.mediflow.model.Department> departments = departmentDAO.getAllDepartments();
+            int totalDepartments = departments.size();
+            
+            System.out.println("[DashboardServlet] 실제 직원 수: " + totalEmployees);
+            System.out.println("[DashboardServlet] 실제 부서 수: " + totalDepartments);
+            
+            // 실제 데이터 설정
+            stats.put("totalItems", 245); // 품목 수는 아직 다른 모듈이므로 임시값 유지
+            stats.put("totalEmployees", totalEmployees); // 실제 직원 수
+            stats.put("totalDepartments", totalDepartments); // 실제 부서 수
+            stats.put("pendingOrders", 7); // 주문 수는 아직 다른 모듈이므로 임시값 유지
+            stats.put("lowStockCount", 3); // 재고 수는 아직 다른 모듈이므로 임시값 유지
+            
+        } catch (Exception e) {
+            System.err.println("[DashboardServlet] 통계 데이터 조회 중 오류 발생: " + e.getMessage());
+            e.printStackTrace();
+            
+            // 오류 발생 시 기본값 사용
+            stats.put("totalItems", 245);
+            stats.put("totalEmployees", 0);
+            stats.put("totalDepartments", 0);
+            stats.put("pendingOrders", 7);
+            stats.put("lowStockCount", 3);
+        }
+        
         return stats;
     }
 

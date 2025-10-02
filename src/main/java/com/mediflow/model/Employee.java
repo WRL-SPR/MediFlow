@@ -28,6 +28,12 @@ public class Employee {
     private String createdBy;
     private String updatedBy;
     
+    // 조인된 정보 (JSP에서 사용)
+    private String departmentName;
+    private String departmentCode;
+    private String positionName;
+    private Integer positionLevel;
+    
     // 기본 생성자
     public Employee() {}
     
@@ -120,6 +126,19 @@ public class Employee {
     public String getUpdatedBy() { return updatedBy; }
     public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
     
+    // 조인된 정보 getter/setter
+    public String getDepartmentName() { return departmentName; }
+    public void setDepartmentName(String departmentName) { this.departmentName = departmentName; }
+    
+    public String getDepartmentCode() { return departmentCode; }
+    public void setDepartmentCode(String departmentCode) { this.departmentCode = departmentCode; }
+    
+    public String getPositionName() { return positionName; }
+    public void setPositionName(String positionName) { this.positionName = positionName; }
+    
+    public Integer getPositionLevel() { return positionLevel; }
+    public void setPositionLevel(Integer positionLevel) { this.positionLevel = positionLevel; }
+    
     // 유틸리티 메서드
     public boolean isActive() {
         return "Y".equals(isActive);
@@ -133,16 +152,6 @@ public class Employee {
         return empNo + " - " + name;
     }
     
-    // 부서명과 직책명을 가져오는 메서드 추가 (JSP에서 사용)
-    public String getDepartmentName() {
-        // 실제로는 Department 객체를 조인해서 가져와야 하지만, 임시로 null 반환
-        return null;
-    }
-    
-    public String getPositionName() {
-        // 실제로는 Position 객체를 조인해서 가져와야 하지만, 임시로 null 반환
-        return null;
-    }
     
     @Override
     public String toString() {
