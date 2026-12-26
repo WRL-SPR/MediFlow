@@ -194,7 +194,7 @@ private static final String PASSWORD = "password";
 
 ### **1. 저장소 클론**
 ```bash
-git clone https://github.com/WRL-SPR/Team1.git
+git clone https://github.com/jinquell/MediFlow.git
 cd Team1/MediFlow
 ```
 
@@ -734,8 +734,8 @@ Window → Show View → Console
 ## 📞 연락처 및 지원
 
 ### **프로젝트 관련 문의**
-- **GitHub Issues**: [버그 리포트 및 기능 요청](https://github.com/WRL-SPR/Team1/issues)
-- **GitHub Discussions**: [일반적인 질문 및 토론](https://github.com/WRL-SPR/Team1/discussions)
+- **GitHub Issues**: [버그 리포트 및 기능 요청](https://github.com/jinquell/MediFlow/issues)
+- **GitHub Discussions**: [일반적인 질문 및 토론](https://github.com/jinquell/MediFlow/discussions)
 - **Email**: team1@mediflow.com
 
 ### **기술 지원**
