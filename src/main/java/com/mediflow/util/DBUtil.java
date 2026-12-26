@@ -9,11 +9,6 @@ import java.util.Properties;
  */
 public final class DBUtil {
     
-    // 데이터베이스 연결 정보
-    private static final String JDBC_URL = "jdbc:oracle:thin:@1.220.247.78:1522:ORCL";
-    private static final String USERNAME = "project2_2504_team1";
-    private static final String PASSWORD = "1234";
-    
     // 연결 풀 설정
     private static final int INITIAL_POOL_SIZE = 5;
     private static final int MAX_POOL_SIZE = 20;
@@ -36,18 +31,27 @@ public final class DBUtil {
         throw new UnsupportedOperationException("Utility class");
     }
     
+    private static String requireEnv(String name) throws SQLException {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new SQLException("환경 변수 " + name + "이(가) 설정되지 않았습니다");
+        }
+        return value;
+    }
+    
     /**
      * 데이터베이스 연결 획득
      */
     public static Connection getConnection() throws SQLException {
+        String url = requireEnv("MEDIFLOW_DB_URL");
         Properties properties = new Properties();
-        properties.setProperty("user", USERNAME);
-        properties.setProperty("password", PASSWORD);
+        properties.setProperty("user", requireEnv("MEDIFLOW_DB_USER"));
+        properties.setProperty("password", requireEnv("MEDIFLOW_DB_PASSWORD"));
         properties.setProperty("oracle.jdbc.ReadTimeout", String.valueOf(CONNECTION_TIMEOUT * 1000));
         properties.setProperty("oracle.net.CONNECT_TIMEOUT", String.valueOf(CONNECTION_TIMEOUT * 1000));
         
         try {
-            Connection conn = DriverManager.getConnection(JDBC_URL, properties);
+            Connection conn = DriverManager.getConnection(url, properties);
             conn.setAutoCommit(true); // 기본값을 명시적으로 설정
             return conn;
         } catch (SQLException e) {

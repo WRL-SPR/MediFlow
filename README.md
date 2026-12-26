@@ -175,16 +175,17 @@ Apache Tomcat v10.1 체크
 ### **데이터베이스 설정**
 
 #### 1. Oracle DB 연결
-```java
-// DBUtil.java
-private static final String URL = "jdbc:oracle:thin:@localhost:1521:XE";
-private static final String USERNAME = "mediflow";
-private static final String PASSWORD = "password";
+Tomcat 실행 환경에 아래 환경 변수를 설정합니다 (Eclipse: `Run Configurations → Tomcat → Environment`).
+접속 정보는 코드에 적거나 커밋하지 않습니다.
+```properties
+MEDIFLOW_DB_URL=jdbc:oracle:thin:@localhost:1521:XE
+MEDIFLOW_DB_USER=mediflow
+MEDIFLOW_DB_PASSWORD=<비밀번호>
 ```
 
 #### 2. 테이블 생성
 ```sql
--- docs/MediFlow_DB-final.sql 실행
+-- docs/MediFlow_DB설계.sql 실행
 -- 초기 데이터 삽입
 ```
 
@@ -194,8 +195,8 @@ private static final String PASSWORD = "password";
 
 ### **1. 저장소 클론**
 ```bash
-git clone https://github.com/WRL-SPR/Team1.git
-cd Team1/MediFlow
+git clone https://github.com/WRL-SPR/MediFlow.git
+cd MediFlow
 ```
 
 ### **2. Eclipse 프로젝트 설정**
@@ -207,7 +208,7 @@ cd Team1/MediFlow
 ### **3. 데이터베이스 초기화**
 ```sql
 -- Oracle SQL Developer 또는 SQL*Plus에서 실행
-@docs/MediFlow_DB-final.sql
+@docs/MediFlow_DB설계.sql
 ```
 
 ### **4. 서버 실행**
